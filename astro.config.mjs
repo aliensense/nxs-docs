@@ -22,11 +22,12 @@ const base = process.env.DOCS_BASE ?? (isGitHubActions ? `/${repositoryName}` : 
 export default defineConfig({
 	site: `https://${repositoryOwner}.github.io`,
 	base: base || '/',
-	// Two reference documents were renamed when the sensor add-on noun
-	// became "patch"; the old addresses keep resolving.
+	// The two personality documents keep resolving at their earlier addresses.
+	// A destination carries the base path, since the redirect page's address
+	// is written as given.
 	redirects: {
-		'/reference/nxs-driver-development/': '/reference/nxs-patch-authoring/',
-		'/reference/nxs-cam-descriptors/': '/reference/nxs-camera-patches/',
+		'/reference/nxs-driver-development/': `${base}/reference/nxs-click-personalities/`,
+		'/reference/nxs-cam-descriptors/': `${base}/reference/nxs-cam-personalities/`,
 	},
 	integrations: [
 		// The released documents carry their diagrams as D2 fences (the mirror
