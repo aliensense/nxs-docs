@@ -4,10 +4,11 @@ sidebar:
   order: 7
 ---
 
-Applies to: NXS SDK 1.1.x · `nxs mcp` · the `mcp` extra · Model Context Protocol (stdio)
+Applies to: NXS SDK 1.3.x · `nxs mcp` · the `mcp` extra · Model Context Protocol (stdio)
 
 | Document set | |
 |---|---|
+| [NXS Device Interface](../nxs-device-interface/) | what a device serves at its doors, and how a host drives it |
 | [Glossary](../nxs-glossary/) | one word for each thing |
 | [Technical Specifications](../nxs-specifications/) | capability summary tables |
 | [Device Reference](../nxs-device-reference/) | interfaces, performance and limits, shipped personalities, versioning |
@@ -19,25 +20,19 @@ Applies to: NXS SDK 1.1.x · `nxs mcp` · the `mcp` extra · Model Context Proto
 
 ## 1. Overview
 
-`nxs mcp` serves the `nxs` verbs to an AI agent as tools. The agent calls `on`, `capture`, `set`, `status`. Each tool runs the same command line an operator types. The agent gets the same words, the same refusals, the same laws.
+`nxs mcp` serves the tool's actions to an AI agent as tools, one tool per action, with `generate`, `install` and `personality` beside them. The agent calls `describe`, `up` and `set`. Each tool runs the same command line an operator types. The agent gets the same words, the same refusals, the same laws.
 
-The machine's declaration is `suite.yaml`. It has three doors:
+The machine's declaration is `suite.yaml`. An engineer edits it, and the shipped JSON Schema flags shape errors in the editor. `generate` seeds a first one from what answers on the rig. `generate` with `freeze` writes the running values into it.
 
-| Door | Who | How values are chosen |
-|---|---|---|
-| The file | an engineer with an editor | typed, and the shipped JSON Schema flags shape errors in the editor |
-| `nxs tune` | an operator at the terminal | picked from offered options only |
-| `nxs mcp` | an agent | picked from offered options only (`suite_get`, `suite_set`) |
+The file is judged by the findings a bare `describe` prints under `declaration:`. `compose` realizes the file as a generation, and `nxsd` activates that generation at boot. A value the hardware cannot do is refused. The refusal names the lawful values. Nothing is clamped silently.
 
-All three are judged by the same findings, the ones a bare `nxs status` prints under `declaration:`. `switch` converges the units to the file, and `nxsd` the ports. A value the hardware cannot do is refused on every door. The refusal names the lawful values. Nothing is clamped silently.
+MCP operates the hardware and applies the declaration. `up` writes registers and brings each link up on its own, and a link that does not lock stays down. `run` runs a program of a node's block, such as an NXS Pod's upload, its firmware update or the NXS Hub's `reset`.
 
-MCP operates the hardware as well as the declaration. `nxs tune` reaches the hardware too: `--play` signals `nxsd`, and `i` in the panel strobes a unit's LED. `on` writes registers, and power-dips a port's camera heads when a link does not lock.
-
-The agent must read before it writes. `caps` says what a sensor offers. `status` without a port says whether the declaration is lawful and which declared nodes answer. `status` with a port says what the hardware is doing now.
+The agent must read before it acts. `describe` with a camera says what its sensor offers. `describe` without a target says whether the declaration is lawful and which declared nodes answer. `describe` with a port says what the hardware is doing now.
 
 The server runs on the machine that owns the buses. An agent elsewhere reaches it over ssh.
 
-```d2 title="The agent loop: the agent on a workstation reaches nxs mcp over ssh, and its tools read the rig, operate the hardware and write the declaration under the laws"
+```d2 title="The agent loop: the agent on a workstation reaches nxs mcp over ssh, and its tools read the rig, operate the hardware and apply the declaration under the laws"
 # The agent loop of the MCP Tool Reference: the agent on a workstation, ssh,
 # nxs mcp on the host that owns the buses, the tools by their hardware
 # effect, the laws every write passes, and the rig they reach.
@@ -61,17 +56,17 @@ classes: {
 
 workstation: "Workstation" {
   class: group
-  agent: "The agent\nClaude Code or Claude Desktop\nreads before it writes" {class: third}
+  agent: "The agent\nClaude Code or Claude Desktop\nreads before it acts" {class: third}
 }
 
 host: "Host that owns the buses" {
   class: group
-  mcp: "nxs mcp\nthe nxs verbs as tools, over stdio" {class: open}
-  read: "Read the rig\nprobe · status · caps · get\nsuite_get · suite_schema\nhost_info · host_modes" {class: open}
-  operate: "Operate the hardware\nidentify · samples · on · off\ncapture · set · upload" {class: open}
-  declare: "Write the declaration\ngenerate · suite_set · switch\nreload · freeze" {class: open}
-  laws: "The laws\na refusal names the fact and the lawful values\nno register-level access · a live sibling is protected\na kernel-owned hub is read-only · a timeout per tool" {class: data}
-  suite: "suite.yaml\nthe declaration" {class: data}
+  mcp: "nxs mcp\nthe nxs actions as tools, over stdio" {class: open}
+  read: "Read the rig\ndescribe" {class: open}
+  operate: "Operate the hardware\nup · down · run · set" {class: open}
+  declare: "Apply the declaration\ngenerate · compose" {class: open}
+  laws: "The laws\na refusal names the fact and the lawful values\nno register-level access · a live sibling keeps streaming\na kernel-owned NXS Hub is read-only · a timeout per tool" {class: data}
+  suite: "suite.yaml\nthe declaration, edited by hand" {class: data}
   nxsd: "nxsd\nbrings the declared ports up" {class: open}
   boot: "/boot\nthe boot table" {class: data}
 }
@@ -79,7 +74,7 @@ host: "Host that owns the buses" {
 rig: "Rig" {
   class: group
   hub: "NXS Hub\nlinks A and B" {class: hw}
-  pods: "Pods\nheads and units" {class: hw}
+  pods: "NXS Pods\nheads and NXS Pods" {class: hw}
   hub <-> pods: "coax"
 }
 
@@ -89,11 +84,10 @@ host.mcp -> host.operate
 host.mcp -> host.declare
 host.read -> rig.hub: "reads registers"
 host.operate -> host.laws: "judged by"
-host.laws -> rig.hub: "knobs and programs"
-host.declare -> host.suite: "generate · suite_set · freeze"
-host.declare -> host.nxsd: "reload"
-host.declare -> host.boot: "switch"
-host.declare -> rig.pods: "switch retunes the units"
+host.laws -> rig.hub: "parameters and programs"
+host.declare -> host.suite: "generate seeds it"
+host.declare -> host.boot: "compose"
+host.declare -> rig.pods: "compose retunes the NXS Pods"
 host.suite -> host.nxsd: "read at boot"
 host.nxsd -> rig.hub: "brings the ports up"
 ```
@@ -102,17 +96,17 @@ host.nxsd -> rig.hub: "brings the ports up"
 
 On the Jetson (or any host with the buses):
 
-```sh
-orin$ pipx inject aliensense-nxs 'aliensense-nxs[mcp]'
-orin$ nxs mcp --doc-table
+```sh title="On your Jetson"
+pipx inject aliensense-nxs 'mcp<3,>=2'
+nxs mcp --doc-table
 ```
 
-The second command prints the Tools table of §3 and exits. It proves the extra is installed. Without it, `nxs mcp` says so and exits.
+The second command prints the Tools table of §3 and exits. The table prints with or without the extra. Without the extra, `nxs mcp` itself says what it needs and exits.
 
 Claude Code on a workstation, reaching the Jetson over ssh (key-based login, the Jetson user in the `i2c` and `video` groups). An ssh command runs no login profile, so name the user install's executable by its path, quoted so the Jetson expands `$HOME`, not the workstation:
 
-```sh
-host$ claude mcp add nxs -- ssh <user>@<jetson> '$HOME/.local/bin/nxs' mcp
+```sh title="On your workstation"
+claude mcp add nxs -- ssh <user>@<jetson> '$HOME/.local/bin/nxs' mcp
 ```
 
 Claude Desktop, in its MCP configuration file:
@@ -127,65 +121,73 @@ Claude Desktop, in its MCP configuration file:
 
 An agent on the Jetson itself uses `"command": "nxs", "args": ["mcp"]`.
 
-Smoke test from the client: list the tools. 20 names appear, in the order of §3. Then call `status` with no port. Its `declaration` carries `in_tune: true` or the findings, and each declared node its presence. The buses are read and nothing is written.
+Smoke test from the client: list the tools. 9 names appear, in the order of §3. Then call `describe` with no target. It returns the `rig` document, whose `ok` is true where no finding stands and every root is up. Its `declaration` carries the file's path, its hash and `differs`, and `roots` holds each root by name. The buses are read and nothing is written.
 
 ## 3. Tools
 
 | Tool | Purpose | Arguments | Hardware effect | Refuses when |
 |---|---|---|---|---|
-| `probe` | the units that answer, on every bus or a port's | port?, link? | none (reads identity registers) | no ACK rows, or an unknown port, which lists the ports |
-| `generate` | the rig as it answers: ports, hubs, links, sensors, units | dry_run? | walks every camera port and bus. With dry_run false it writes hardware.yaml, the report of what answered, and seeds suite.yaml when there is none. It writes a declaration of api 2 or the 1.0 form again in api 3, the earlier file kept beside it. A unit on a bare bus running nothing is named by trying every personality on it | no hub and no camera port, or the wiring file is not writable |
-| `status` | the declaration against the rig, or a port's presence and health | port?, link? | none (reads identity and status registers) | hub does not answer |
-| `identify` | strobe a unit's LED to find the box | unit? | the unit's LED strobes ~10 s | unit does not answer |
-| `samples` | read decoded samples from a unit | unit?, count? | reads the sample window. Over Cyphal it sets the output decimation for the read and puts the previous value back | no personality measuring, or the unit does not answer |
-| `caps` | what the sensor offers, with the laws | port, link? | none (reads facts) | no hub serves the port, or nothing installed describes its sensor |
-| `on` | bring a link or the whole port up | port, link?, sensor?, mode?, fps?, dry_run? | writes the program, trains links, follows video lock, counts two seconds of frames on every camera link | the laws refuse the mode or rate, the hub does not answer, video did not lock, or the links do not deliver the rate |
-| `off` | park the whole port | port | bare heads to standby, CSI gate closed, viewers stopped, each pod's head parked by its unit | kernel-owned hub |
-| `capture` | headless delivery proof | port, link, frames?, timeout_s? | opens a capture session on the up link, the tool's viewer on it stopped first | the link is not up, or the frames were not delivered |
-| `get` | read a knob: the port's sync, the sensor's, the unit's | port, link, knob | none (reads a row of the map, a bare head's registers or the unit's parameter) | unknown knob lists the knobs |
-| `set` | change a knob under the laws, sync being the port's frame sync | port, link?, knob, value, dry_run?, fps?, exposure_us? | a row's commit on a pod's or smart camera's map, a bare head's registers, or the link's unit for its personality's parameter. Sync starts or stops the hub's generator, and a sync or fps change counts two seconds of frames | an unlawful value, with the lawful alternatives. A sync or rate the links do not deliver, the previous one restored. A live sibling link, for a bare head's camera knob. The port is not up |
-| `suite_get` | the declaration as options | — | none | no camera port on the host and no declaration |
-| `suite_schema` | each node's rows on this rig as JSON Schema | — | none | the declaration does not parse |
-| `suite_set` | set declared values from their options, one or a batch | channel?, field?, value?, section?, sets? | writes suite.yaml once (a timestamped backup, created when absent) | a value not among the options, a field that repeats without its section, or a knob a set moved that the batch does not name |
-| `switch` | apply the saved declaration to the units | dry_run?, accept_new_serial? | retunes or re-uploads the personality on units whose entry differs | the declaration is out of tune, or a declared unit does not answer |
-| `reload` | apply the saved declaration to the ports | — | nxsd reconverges changed ports | the declaration is out of tune, or nxsd is not running |
-| `freeze` | adopt live tuning into the declaration: the units', or the camera ports' | unit?, ports?, port?, dry_run? | writes suite.yaml | unit unreachable, or a port no host bus answers to |
-| `upload` | compile and upload a personality to a unit (or compile only) | name, port?, link?, unit?, params?, slot?, compile_only? | a click personality runs, and a cam personality lands in a store slot | an unknown name, a source that does not compile, a full store, or several units that answer with none named |
-| `host_info` | the capture host and what it booted | — | none (reads the device tree and boot config) | never |
-| `host_modes` | the booted capture table of a port | port | none (reads the device tree) | an unknown port, or a silent device tree |
+| `compose` | realize the declaration: compile, record a generation where anything changed, activate it | dry_run?, rollback?, generation? | runs each owned port's schedules: the host's entries, the NXS Pods' firmware and images, the boot table. With dry_run, none: it prints each step | the declaration is out of tune, a declared NXS Pod does not answer, or no generation is kept to roll back to. A node the host lacks is refused with its install line |
+| `up` | bring a port or one link up | target? | writes the program, brings each link up on its own, counts two seconds of frames on every camera link | the laws refuse the mode or rate, the NXS Hub does not answer, no link comes up, or the links do not deliver the rate |
+| `down` | park a port | target? | viewers stopped, every head in standby, the CSI output gated | a link named, or a port the kernel owns |
+| `describe` | what the rig, a node, a port or a type is | target?, graph?, generations? | reads each block's status into its slice and an NXS Pod's parameters. It writes nothing | no node, port or type of that name |
+| `run` | run a program of a node's block | node?, program, args? | the program's own: an upload lands a personality, firmware replaces the NXS Pod's build, recover runs a link's recovery, view opens windows or reads samples | the node offers no such program, or the program refuses its arguments |
+| `set` | set parameters a run takes, under the laws | node, values | a row's commit on a camera door, a bare head's apply, the NXS Hub's frame sync or an NXS Pod's parameter. A sync or fps change counts two seconds of frames | an unlawful value, with the lawful alternatives. A sync or rate the links do not deliver, with the previous one restored |
+| `generate` | the rig as it answers: its roots, the nodes found, the Cyphal devices heard | dry_run?, freeze?, draw? | goes through every camera port and bus. With dry_run false it writes hardware.yaml, the report of what answered, and seeds suite.yaml when there is none. With freeze it writes the live tuning into suite.yaml. With draw it draws suite.yaml to its topics | no NXS Hub and no camera port, or hardware.yaml is not writable |
+| `install` | install the release's nodes, ros2 and gstreamer among them, the host's kernel package and a personality from its files | nodes?, name?, files?, from_path?, yes? | installs each node's wheel beside nxs and the assets under /opt/aliensense. With every node or a host node it installs the host's camera kernel package with apt. With every node or the ros2 node it installs ROS 2 where it is absent and builds the camera node in it. With every node or the gstreamer node it builds nxssrc against the host's GStreamer. With name and files it copies the personality into the personality store | a node the release does not carry, assets of another release, the license without yes, a finding in a personality's file, or sudo refused |
+| `personality` | judge a personality | name, files | none on the rig: it compiles the files with no device | a finding in a file or a compile error |
 
-Arguments marked `?` are optional. `fps` is the rate `set` runs the port's frame sync at (`knob: sync`, `value: fsync`). Without it the declared rate applies, else 30 fps. `exposure_us` is refused with the fact that sets the exposure. Under frame sync that is the trigger pulse's low time at the rate, in free run the capture stack's loop.
+Arguments marked `?` are optional. `target` and `node` name a node of the declaration, `host`, a camera port such as `cam1`, or one link of it, `cam1/A`. A port's name addresses its NXS Hub and the host's programs on it. A link addresses the camera on it, else the NXS Pod riding it. `describe` also takes a node type. Without a `target`, `describe` reads the rig, and `up` and `down` take every declared port.
 
-`port` is a port name (`cam1`). `link` is a link name (`A`, `B`). `knob` names come from `caps`. `channel`, `section`, and `field` come from `suite_get`.
+`run` takes the `program` and its `args`, one word each, as `describe` of the node lists them. Without a `node`, an NXS Pod program runs on the one NXS Pod the camera buses answer with, declared or not, as `nxs run <program>` does. An NXS Pod offers `upload`, `firmware`, `identify`, `reboot`, `confirm`, `bootloader`, `view`, `calibrate`, `save`, `discard`, `commission` and `check`. The NXS Hub offers `recover` and the other programs its port's graph image names. The host offers `view`, a window per camera link for a person at the screen. Where its package runs one, it also offers `install`, the camera kernel package for its OS release.
 
-On a pod's link and on a smart camera, a camera knob is a row of the map ([Interface Description §4.5](../nxs-host-interface/)). `caps` lists those rows, `set` commits a row by its name in the row's unit, and `get` reads the row's value in effect. A value past a range row's bounds commits at the bound, and the output names the value in effect and the one asked. On a head with no unit that is not a smart camera, `set` writes the sensor's registers. A knob the camera does not have goes to the link's unit as its personality's parameter.
+`set` takes `values`, each parameter by its name with its value in display form: `{"exposure": "4000us"}`. A camera takes `exposure`, `fps`, `gain_db`, `mode` and the rows its camera door serves. The NXS Hub, or its port by name, takes the frame sync as `sync_source`, `fsync` or `free`, and `sync_fps`. Without `sync_fps` the declared rate applies, else 30 fps. An NXS Pod takes its personality's parameters and its device's. `set` writes nothing to the declaration, so a value to keep goes into `suite.yaml`, then `compose`.
 
-`unit` is the name of a unit node in the declaration. When it is omitted, `identify` and `samples` address the one unit answering on the host's camera buses. So a unit can be found and read before it is declared.
+On a synced camera `exposure` is refused with the fact that sets it, the trigger pulse's low time at the rate. The refusal names `sync_source` `free` among its alternatives, and in free run the capture stack's loop sets the exposure.
 
-Read tools return the same JSON the command line prints with `--json`: `probe`, `generate`, `status`, `samples`, `caps`, `suite_get`, `suite_set`, `reload`. Every such document carries `contract: 2`, and the SDK's tests validate every surface against the shipped `surface` schema. `suite_schema` returns the rig schema itself, a JSON Schema document with no `contract` member. Live tools return the verb's text.
+On an NXS Pod's link and on an NXS Camera, a camera parameter is a row of the map ([Interface Description §4.5](../nxs-host-interface/)). `describe` of the camera lists those parameters, and `set` commits one by its name in its unit. A value past a range parameter's bounds commits at the bound, and the output names the value in effect and the one asked. On a head with no NXS Pod that is not an NXS Camera, `set` writes the sensor's registers. A parameter the camera does not have goes to the link's NXS Pod as its personality's parameter.
 
-A refused call is a tool error. Its text is the verb's refusal: the fact on one line, then one line per lawful alternative. A JSON tool's refusal is the document `{"refused": {"fact": …, "alternatives": […]}}`, so a program reads the alternatives without parsing a sentence. The agent asks for one of them.
+`install` takes `nodes`, each a release node by its name, `imx900`, or its type, and a personality's `name` and `files`. Without `nodes` and `files` it installs every node and the host's camera kernel package, as `nxs install` does. The `ros2` node is among them: ROS 2 where the host lacks it, and the camera node built in it. So is the `gstreamer` node: `nxssrc`, built against the host's GStreamer. A list of `nodes` without `ros2` installs no ROS 2, and one without `gstreamer` builds no `nxssrc`.
 
-A finding in a `status` document has the same parts. `where` is the node path it names, such as `nodes.hub-cam0.parameters.sync_source`, and `text` is the sentence the command line prints, beside `fact` and `alternatives`. A bare `status` document also carries the declaration's `graph`: each node with its `state`, `present`, `absent` or `unknown`, and each connection as `from` and `to`. The `graph` definition of the shipped `surface` schema states its shape.
+`from_path` names a downloaded assets tarball or the offline bundle's directory. `yes` accepts the assets' license, so the agent passes it only after the person has read the license and agreed. The root steps go through sudo, which runs them where it asks no password. Otherwise the call is refused with `<what> needs root, and no terminal can ask` and the one command that applies the step.
+
+`compose` asks no question over MCP, since no terminal answers it. A declaration that names a node this host lacks is refused with the `nxs install <name>` line, and the agent calls `install` with that name in `nodes`.
+
+`personality` takes a personality's `name` and its `files`, each file's name with its text, as the `nxs-generate-personality` skill writes them. It writes them into a directory of that name on the host, and `nxs personality check` compiles it with no device. `install` with the same `name` and `files` writes that directory and runs `nxs install <directory>`, which copies it into the personality store. That copy is a root step, refused as above where sudo would ask a password.
+
+The server marks `describe` read-only, and `compose`, `up`, `run` and `install` destructive, so a client can ask before them. `compose` rewrites the boot table, `up` writes the port's registers, and `run` replaces an NXS Pod's firmware or power-dips the heads. `install` replaces node packages, and on a Modalix its kernel package puts a kernel into one of U-Boot's two boot directories.
+
+A link with no camera on it addresses the NXS Pod riding it, declared or not. So an NXS Pod can be found and read before it is declared.
+
+`describe` and `generate` return the same JSON the command line prints with `--json`. Every such document carries `nxs: "1.3"`, the release it belongs to, and the SDK's tests validate every surface against the shipped `surface` schema. With `graph`, `describe` returns the declaration drawn as D2 text, and with `freeze`, `generate` returns its text. The other tools return the action's text. An NXS Pod's `view` with `--json` among its `args` returns the samples document as that text.
+
+`describe` returns one of five documents, each an object whose unknown keys a reader ignores:
+
+| Document | `describe` of | Holds |
+|---|---|---|
+| `rig` | no target | `ok`, the `declaration` by its `path`, `sha256` and `differs`, `resident`, each root under `roots`, the `findings` |
+| `root` | a root, such as `cam1` | the root's `owner`, `here`, `state` and `generation`, its `resources`, its `nodes` with each block's report, its `consumers`, the `findings` |
+| `node` | a node, such as `nxs-pod-cam1-a` | the node's `type`, its `declared` parameters and the `programs` it offers, each with where it `runs` |
+| `type` | a node type, such as `framos,imx900` | the type's `product`, `pins`, `ports`, `parameters` and `programs` |
+| `generations` | `generations: true` | each kept `generation` with its `date`, its declaration's hash, `current` and each root's verdict |
+
+A root's `state` reads `none`, `up`, `degraded`, `refused`, `reboot` or `parked`. A resource's `state` reads `up`, `down` or `parked`. Its `errors` counts the link's errors since `errors_since`, where that count is above 0.
+
+A call whose action ends with a status other than 0 is a tool error, and its text is the action's output. Status 1 is a failure or a finding, 2 a refusal and 3 a change that takes effect at the next boot. Status 4 is a root step the action printed. The server has no terminal to ask a password, so the step's line and its one command come back in the error's text. A person runs that command at a terminal.
+
+A refused call is a tool error too. Its text is the action's refusal: the fact on one line, then one line per lawful alternative. A JSON tool's refusal is the document `{"refused": {"fact": …, "alternatives": […]}}`, so a program reads the alternatives without parsing a sentence. The agent asks for one of them.
+
+A finding in a `describe` document has the same parts. `where` is the node path it names, such as `nodes.nxs-hub-cam0.parameters.sync_source`, and `text` is the sentence the command line prints, beside `fact` and `alternatives`.
 
 ### 3.1 Schemas and refusals
 
-Each format has one role. The declaration file is YAML, because a person edits it. Every tool result and every `--json` document is JSON. The contract between them is JSON Schema 2020-12. The shipped `suite` schema covers the file, the `surface` schema the results, and the rig schema that `suite_schema` returns covers one rig. A declaration rendered as JSON loads and validates identically, so an agent may write either.
+Each format has one role. The declaration file is YAML, because a person edits it. Every tool result and every `--json` document is JSON. The contract between them is JSON Schema 2020-12. The shipped `suite` schema covers the file, and the `surface` schema the results. A declaration rendered as JSON loads and validates identically, so a writer may use either.
 
-A declaration carries `api: 3`, its `nodes` by name and its `connections`. A node is a `type` and its `parameters`, the rows of its block by name in display form and its identity pins. A connection is keyed by the port that feeds, `<node>.<port>`, and lists the ports it feeds ([Integration & Operation Manual §5.1](../nxs-integration-manual/)).
+A declaration states its release as its first key, `nxs: "1.3"`, then its `nodes` by name and its `connections`, and no `api` line. A node is a `type` and its `parameters`, which name its block's parameters in their display form and its identity pins. A connection is keyed by the port that feeds, `<node>.<port>`, and lists the ports it feeds ([Integration & Operation Manual §5.1](../nxs-integration-manual/)). The topics are the connections drawn into the `ros2` node, and a connection not drawn gives no topic.
 
-The rig schema is the declaration schema narrowed by the nodes on this rig. Each declared node's `type` is a constant. Its `parameters` admit its identity pins and the rows its block offers at its place in the graph, with the values each takes there. A row the block does not offer there is left out:
+`nxs describe <type>` prints the parameters a node of a type offers and the values each takes. The shipped `suite` schema judges the file's shape alone. The loader judges each node's parameters and values and the connections' laws. A bare `describe` judges what spans nodes, such as two cameras on one port or the lanes against the NXS Hub's output.
 
-- A hub's rows follow its frame sync: `sync_fps` under `fsync` where the trigger laws leave a rate, and `exposure` in free run. Its `csi_a_lanes` takes the lanes the host's connector takes.
-- A camera's `mode` names the modes its program carries, and its `fps` spans the rates its mode runs free at on its port. Under frame sync it has no `fps`.
-- A click's rows are its personality's, and a host's are its connectors' lanes and drivers.
-- A unit's own rows are integers, judged where the unit answers.
-
-A violation names the key it broke and the values that key admits.
-
-The schema is necessary and not sufficient. It judges names and values one node at a time. The loader holds the connections' laws. `status` judges what spans nodes, such as two cameras on one port or the lanes against the hub's output.
-
-Findings and refusals follow the shape of the Linux kernel's netlink extended ACK. That ACK carries the message, the offset of the invalid attribute, and the policy for a rejected attribute: here `fact`, `where`, and `alternatives`. `suite_schema` is the counterpart of netlink's policy dump, which gives the supported attributes with the ranges of values the kernel accepts ([netlink introduction](https://docs.kernel.org/userspace-api/netlink/intro.html)).
+Findings and refusals follow the shape of the Linux kernel's netlink extended ACK ([netlink introduction](https://docs.kernel.org/userspace-api/netlink/intro.html)). That ACK carries the message, the offset of the invalid attribute, and the policy for a rejected attribute: here `fact`, `where`, and `alternatives`.
 
 ## 4. Workflows
 
@@ -193,95 +195,91 @@ Findings and refusals follow the shape of the Linux kernel's netlink extended AC
 
 Edit the declaration, validate it, apply it.
 
-1. Call `suite_get`: every channel, its fields, the values each may take.
-2. Call `suite_set` with `channel: cam1/A`, `field: fps` and `value: 25`, a rate the knob offers. A batch goes in `sets` (`cam1:HUB=maxim,max96792a`, `cam1/A:CAM=framos,imx900`), applied in order. It writes the declaration once, in api 3 with a timestamped backup, and the result carries the findings.
-3. Call `status` with no port. It answers `declaration.in_tune: true`, or findings that name the lawful alternatives, each under the node it concerns.
-4. Call `switch`: it retunes or re-uploads every declared unit whose personality or settings differ from its entry. It leaves a matching unit alone. Call `reload`: `nxsd` reconverges only the ports whose declaration changed. It also reconverges the ports a by-hand `on` brought up away from theirs.
+1. Call `describe` with `target: cam1/A`: the modes and the rates each runs at on the port.
+2. Edit `suite.yaml` on the host: `fps: 25` under the camera node's `parameters`, a rate `describe` lists.
+3. Call `describe` with no target. Its findings name the lawful alternatives, each under the node it concerns. After a `compose` has recorded a generation, a lawful edit leaves one finding until the next `compose`. It reads `declaration differs from generation N: nxs compose`.
+4. Call `compose`: it compiles the declaration, records a generation and runs the schedules of each port whose image changed. It also runs the schedules of a port a hand-set `mode` or a one-link `up` moved off its declaration. Then it retunes or re-uploads every declared NXS Pod whose personality or parameters differ, and leaves a matching one alone.
 
-A stream on an untouched port keeps running. A changed rate, or a mode of another bit depth, moves the port's boot table. `switch` then installs the port's overlay and ends with `REBOOT NEEDED`, and the port runs the new declaration once the operator reboots. A frame-sync rate is counted on the running port first, and one the links do not deliver is refused before the table.
+A stream on an untouched port keeps running. A mode of another bit depth moves the port's boot table. `compose` then installs the port's overlay and ends with `cam0: reboot needed`, and the port runs the new declaration once the operator reboots. A changed rate moves no table, and the port's schedule runs it. A frame-sync rate is counted on the running port first, and one the links do not deliver is refused before the table.
 
-A field name that exists in two sections of a channel (two personalities on one unit carry `sample_rate`) is refused. Pass `section` with the section's label (`imu-a/iam20680`). A set that moves another knob (a mode whose rate the laws pull) is refused unless the batch names that knob after it.
+A node's `parameters` name the parameters of its block. A value is the parameter's display form: a name such as `fsync`, or a number in its unit, `12` for a gain in dB.
 
-A channel with `declared: false` is a port the platform names, or a unit that answered with no node in the declaration yet. `presence` says whether a hub or a unit answers on it. Its `DECLARE` section carries the knobs that write its nodes. A port carries `HUB`: an installed hub, or `connector` for a camera wired to the host's connector. Each of its links (the channel `cam1/A`) carries `CAM` and `POD`. A unit or a pod carries one `CLICK` knob per click node on its socket, `CLICK`, then `CLICK-2`.
-
-`suite_set` on those knobs declares the nodes and their connections, and creates the declaration when absent. Each block the knobs declare opens its rows section on the next `suite_get`. That is the port's `hub` and `host`, the link's `camera`, a click's `<unit>/<personality>` and the unit's own. A section's `kind` is `declare` for the knobs that write nodes and `rows` for a block's rows.
-
-A rows section's fields are the block's rows by name. A value is the row's display form: a name such as `fsync`, or a number in the row's unit, `12` for a gain in dB. A row the block does not offer at that point is absent, such as the hub's `sync_fps` in free run.
-
-### 4.2 Tune live, then freeze
+### 4.2 Change live, then freeze
 
 Change values on the hardware, verify, then write what works into the declaration.
 
-1. Call `on` with `port: cam1`, `link: A`. The link comes up. The result reads `video locked`, and the delivery check that counted two seconds of its frames, `cam1: verified 30.0 fps (A 30.0)`.
-2. Call `set` with `knob: exposure`, `value: 8ms`, applied under the sensor's laws.
-3. Call `capture` with `frames: 1700`: sixty seconds of frames must arrive. `on` counted two seconds of frames, and this count proves the stream holds for a minute. A locked link proves nothing.
-4. Call `freeze`: the units' live parameters become their click nodes' parameters. It leaves a camera's exposure alone. In free run the capture stack's loop sets it, unless the hub node declares `exposure` with `gain`.
+1. Call `up` with `target: cam1/A`. The link comes up. The result reads the delivery check that counted two seconds of its frames, `cam1: verified 30.0 fps (A 30.0)`.
+2. Call `set` with `node: cam1/A` and `values: {"exposure": "8ms"}`, applied under the sensor's laws.
+3. Call `describe` with `target: cam1`. Its `resources` carry each link's `state`, and its `nodes` each block's report. A locked link proves nothing, so the rate to trust is the count of step 1.
+4. Call `generate` with `freeze: true` and `dry_run: false`. Each camera port's running mode, rate and sync, and the NXS Pods' live parameters, become the declaration's. It leaves a camera's exposure alone. In free run the capture stack's loop sets it, unless the NXS Hub node declares `exposure` with `gain`.
 
-### 4.3 Verify a capture
+With `dry_run` left `true`, the freeze prints what it would write and writes nothing.
 
-`capture` opens a headless Argus session with the CSI-gate choreography the viewers use. Four frames prove the path. 1700 frames (~60 s) is the steadiness oracle. The result names delivered frames against requested ones.
+### 4.3 Verify delivery
 
-`on`, `set sync` and `set fps` count two seconds of frames on the links they change. `status` with the port carries the last count that passed as `verified`. On a frame-synced pair `ae` names who decides the gain. When `nxsd` copies no gain for a followed pair (`ae.mode: follow`, `ae.following: false`), `status` fails. The tool error carries the document, and `sudo systemctl restart nxsd` brings the follower back.
+`up`, `compose`, and a `set` of `fps`, `sync_source` or `sync_fps` count two seconds of frames on the links they change. Their result carries the count, and a rate the links do not deliver is a tool error that names the rate each link delivered.
 
 ### 4.4 Recover a link
 
-After a pulled cable or a head holding stale state the video does not lock. `on` recovers once by itself: it power-dips the heads on that port, resets and retrains them, then follows video lock again. A running stream on the sibling link stops. When `on` still ends with `video did not lock`, check the cabling and call `on` again.
+After a pulled cable or a head holding stale state a link does not lock. `up` runs once and brings the port up degraded, with that link down. `nxsd` runs the link's recovery when the link falls. A second fall inside 60 s with no other link up makes the NXS Hub's `reset` due. Check the cabling and call `up` again.
+
+`run` with `node: cam1`, `program: recover` and `args: ["A"]` runs link A's recovery by hand. `run` with `program: reset` power-dips every head on the port and resets the NXS Hub, so a stream on the sibling link stops.
+
+A link whose serializer does not lock leaves its port degraded, and the other link streams on. `describe` with the port carries the down link's `state` under `resources`. `nxsd` joins the link by itself once it locks again, so the agent checks the cable and calls `describe` later. A camera node pinned `required: true` refuses the port instead ([Integration & Operation Manual §5.11](../nxs-integration-manual/)).
 
 ### 4.5 A new sensor
 
-1. Call `host_modes` with `port: cam1`: the booted capture table. The capture stack cannot capture a sensor mode missing here yet.
-2. Call `switch` to realize the declaration. When the booted table lacks a declared mode, it generates the port's overlay. The sources are the hub directory and the installed cam personalities, and the overlay goes under the `aliensense_gen` boot label. The result ends with `REBOOT NEEDED`, and nothing reboots. The operator reboots.
-3. Call `on` with `port: cam1`, `link: A`, `sensor: imx335`: the link with that sensor. The port remembers the sensor, and later calls omit it. `on` stops with `REBOOT NEEDED` when the booted table lacks the mode and has installed the overlays itself.
-4. Call `capture` with `port: cam1`, `link: A`, `frames: 60` to prove delivery at the declared rate through the capture stack. `status` is the verdict, declared against actual.
+1. Call `describe` with `target: host`: each port's booted capture table. The capture stack cannot capture a sensor mode missing here.
+2. Edit `suite.yaml` on the host: the camera node's `type` names the sensor, and its `mode` the mode.
+3. Call `describe` with no target. A sensor nothing installed describes is a finding, and its alternatives name the `nxs-generate-personality` skill.
+   When a node of the release offers the sensor, the first alternative is `nxs install <name>`. Call `install` with that name instead, and skip to step 7.
+4. Write the sensor's personality with that skill, from its datasheet and the vendor's setting file.
+5. Call `personality` with its `name` and `files`. The check compiles the image with no device.
+6. Call `install` with the same `name` and `files`, which copies it into the store.
+7. Call `compose` to realize the declaration. When the booted table lacks a declared mode, it generates the port's overlay. Its sources are the NXS Hub directory and the installed cam personalities. The overlay goes under the `aliensense_gen` boot label. The result ends with `cam1: reboot needed`, and nothing reboots. The operator reboots.
+8. Call `up` with `target: cam1/A`: the link with the declared sensor. `up` stops with `cam1/A: reboot needed` when the booted table lacks the mode and has installed the overlays itself.
+9. Call `describe` with `target: cam1`. It is the verdict, declared against actual. The rate `up` counted through the capture stack is in the result of step 8.
 
-### 4.6 Validate a declaration before writing it
+### 4.6 Roll back
 
-A whole declaration, written by an agent or pushed from a fleet server, is checked against the rig's own rules before it reaches the file.
+Every `compose` that changes something records a generation, and the last five are kept.
 
-1. Call `suite_schema`: the rig's rules as JSON Schema (§3.1).
-2. Check the declaration against it locally, with any JSON Schema 2020-12 validator. A violation names the key and the values it admits. Take one of them.
-3. Call `suite_set` with the knobs in `sets`, saved once, or write the file for a whole declaration.
-4. Call `status` with no port: the findings the schema cannot see, each with `where`, `fact`, and `alternatives`. `declaration.in_tune: true` is the pass.
-5. Call `switch` for the units, `reload` for the ports.
+1. Call `describe` with `generations: true`: the kept generations, the current one marked.
+2. Call `compose` with `rollback: true` and `dry_run: true`: the schedules of the generation before the current one. Pass `generation` for another kept one.
+3. Call `compose` with `rollback: true`: the generation's schedules run again, with its firmware, its images and its overlays.
+4. Call `describe` with no target. The declaration on disk stays as it was, and the finding reads `declaration differs from generation 7: nxs compose`.
 
-The schema stops a wrong name or an out-of-range value before anything is written. It approves no arithmetic across nodes, so step 4 is never skipped.
+Nothing rolls back by itself. A rollback whose schedules fail reports the refusal and leaves the generation it activated as the current one.
 
 ### 4.7 Discover the rig
 
-1. Call `generate` with `dry_run: true`, the default. It lists every camera port with the nodes that answered on it (the hub, each link's serializer, sensor, and unit). After the ports come the units on the bare buses. It writes nothing. Over a declaration of an earlier language, the 1.0 form or api 2, the dry run refuses and names `nxs generate`.
-2. Read `unanswered`. A port carries it when the wiring or the platform names a hub and nothing answers at its address. That hub stays out of `hardware.yaml`. With its power and cabling checked, call `generate` again.
-3. Call `generate` with `dry_run: false`. It writes `hardware.yaml` from the walk, a report that no verb reads, and seeds `suite.yaml` when there is none. It writes an earlier declaration again in api 3, the earlier file kept as `suite.yaml.1.0` or `suite.yaml.api2`. It names a unit on a bare bus running nothing by trying every personality on it. `hardware`, `seeded`, `kept` and `migrated` in the result say what it wrote. `undeclared` lists the ports where a Hub, head or unit answered and a kept declaration does not name.
-4. Call `status` with no port: the declaration against what answered.
+1. Call `generate` with `dry_run: true`, the default. It lists each root with its nodes under `roots`, and each node with whether it answered under `nodes`. The Cyphal devices heard follow under `devices`. It writes nothing.
+2. Read `findings`. An NXS Hub the carrier defaults or the platform name that does not answer is a finding there. That NXS Hub stays out of `hardware.yaml`. With its power and cabling checked, call `generate` again.
+3. Call `generate` with `dry_run: false`. It writes `hardware.yaml` from the scan, a report that no action reads, and seeds `suite.yaml` when there is none. It names an NXS Pod on a bare bus running nothing by trying every personality on it. `hardware`, `seeded` and `kept` in the result say what it wrote. `undeclared` lists the ports where an NXS Hub, head or NXS Pod answered and a kept declaration does not name. `mismatched` lists each head it named that a kept declaration types otherwise.
+4. Call `describe` with no target: the declaration against what answered.
 
-A declared hub that does not answer is a finding in step 4: `cam1: the hub does not answer at 0x6a`, with the power and cabling check as the alternative. A type nothing installed describes is refused when the declaration loads, with `nxs describe <type>` and `nxs personality install <directory>` among the alternatives.
+A declared NXS Hub that does not answer is a finding in step 4: `cam1: the NXS Hub does not answer at 0x6a`, with the power and cabling check as the alternative. A type nothing installed describes is refused when the declaration loads, with `nxs install <name>`, `nxs describe <type>` and `nxs install <directory>` among the alternatives.
 
 ## 5. Safety and limits
 
-- **Refusals are results.** `on` with `fps: 500` answers `link A: 500 fps is outside 1920x1080 RAW10's 1.50–160.49 fps (the datasheet frame law's range with 1 camera on 2 CSI lanes)` and names the whole rates at the ends, `fps 160` and `fps 2`, as its alternatives. The agent asks for a rate inside the range. Retrying 500 gets the same answer. A rate inside the range that the rig does not deliver is refused the same way, after `on` or `set` counts two seconds of frames. The answer is `cam0: 60 fps asked, 58.1 delivered on A, 57.9 on B`, naming the whole rate at or under the lowest.
-- **Register-level access does not exist.** No tool writes a named register. Every write goes through a declared knob or a captured program.
-- **Live siblings are protected.** On a bare head `set` on one link refuses while the other link streams, because isolating a link's control window would drop the sibling's video. Park first (`off`), or set before `on`. A pod's or a smart camera's knob commits on its camera door and selects no window, so the other link keeps streaming. A unit's parameter (a Click's rate) is no camera knob: `set` writes it to the link's unit and parks nothing.
-- **`on`'s recovery is destructive on purpose.** When video does not lock it power-dips every head on the port. Nothing else does.
-- **A hub this host does not run is read-only.** With the host's row `<connector>_driver: kernel`, `on`, `off` and `set` refuse, and `status` answers from directly readable registers. On a passive host, where a module owns the Hub, they refuse the same way.
-- **A hub change keeps the cameras.** Every hub offers every installed cam personality, so a port whose hub changes keeps its camera nodes. A sensor no installed cam personality describes is not among the options. A sensor set on a port with no hub is refused with `set cam1:HUB first, in the same --set batch or before`. `sets` carries both in one call, the hub first: `cam1:HUB=…`, then `cam1/A:CAM=…`.
-- **The declaration is optional.** Ports resolve from the platform (udev aliases, the mux channel ids). `reload` and `freeze` need a declaration, and `switch` without one runs the host's steps alone. On a host that boots no camera bus it installs the boot table that starts them and ends `REBOOT NEEDED`, else it names `nxs generate`. `suite_get` lists the platform's ports and what answered without one, `suite_set` declares into one, and the live tools never read it.
-- **An earlier declaration is refused.** Every tool that reads the declaration refuses one of the 1.0 form or api 2 and names `nxs generate`. `generate` with `dry_run: false` writes it again in api 3 and keeps the earlier file beside it, `suite.yaml.1.0` or `suite.yaml.api2`.
-- **`switch` writes `/boot`.** On a host that boots no camera bus it writes the camera kernel package's multiplexer overlay into one boot label (`aliensense_gen`). When the booted table lacks a declared mode, or its rows miss the declared rate and bit depth, the generated overlay goes in too. It copies that overlay into `/boot/camera-dtbos`, adds it to the same label and backs up `extlinux.conf`. The operator's own labels are untouched, and nothing reboots.
-- **Time.** `on` takes seconds to a minute (training). `capture` with 1700 frames takes about a minute. `on` with a recovery takes up to several minutes. The server applies a timeout per tool and reports it as a refusal.
+- **Refusals are results.** `set` with `values: {"fps": "500"}` on a camera answers `link A: 500 fps is outside 1920x1080 RAW10's 19.58–154.13 fps (the datasheet frame law's range with 1 camera on 2 CSI lanes, its floor set by host.cam0_frame_gap)` on a Jetson. It names the rates at the ends, `fps 154` and `fps 19.58`, as its alternatives. The agent asks for a rate inside the range. Retrying 500 gets the same answer. A rate inside the range that the rig does not deliver is refused the same way, after `up` or `set` counts two seconds of frames. The answer is `cam0: 60 fps asked, 58.1 delivered on A, 57.9 on B`, naming the whole rate at or under the lowest.
+- **Register-level access does not exist.** No tool writes a named register. Every write goes through a declared parameter or a block's program.
+- **Live siblings keep streaming.** A camera parameter of an NXS Pod or NXS Camera commits on its camera door and selects no window, so the other link keeps streaming. On a link with an open capture session, the kernel driver commits the parameter as its capture node's control. An NXS Pod's own parameter, such as a Click's rate, is no camera parameter: `set` writes it to the link's NXS Pod and parks nothing.
+- **The NXS Hub's `reset` is destructive on purpose.** It power-dips every head on the port. `nxsd` runs it once when a link falls twice inside 60 s, and `run` runs it by hand.
+- **An NXS Hub this host does not run is read-only.** With the host's parameter `<connector>_driver: kernel`, `up`, `down` and `set` refuse, and `describe` answers from directly readable registers. On a passive host, where an NXS Module owns the NXS Hub, they refuse the same way.
+- **The declaration is optional.** A port and a link resolve from the declaration, else from the host's camera buses. So the live tools reach an undeclared port by its name. `compose` without a declaration sets up the host alone. On a host that boots no camera bus it installs the boot entry that starts them and ends `host: reboot needed`, else it names `nxs generate`.
+- **`compose` writes `/boot`.** On a host that boots no camera bus it writes the camera kernel package's multiplexer overlay into one boot label (`aliensense_gen`). When the booted table lacks a declared mode, or its rows miss the declared rate and bit depth, the generated overlay goes in too. It copies that overlay into `/boot/camera-dtbos`, adds it to the same label and backs up `extlinux.conf`. The operator's own labels are untouched, and nothing reboots. On a SiMa Modalix it copies the bus and port overlays into both U-Boot boot directories and names them in `dtbos` with `fw_setenv`. A Modalix that boots no camera bus gets the bus overlay alone first.
+- **Time.** `up` takes seconds to a minute. The server applies a timeout per tool and reports it as a refusal.
 
 ## 6. Troubleshooting
 
 | Symptom | Cause | Action |
 |---|---|---|
-| `nxs mcp needs: pipx inject aliensense-nxs 'aliensense-nxs[mcp]'` | the `mcp` package is not installed | run the line the message names. In an environment pip made, it names `pip install 'aliensense-nxs[mcp]'` |
-| `on` answers `REBOOT NEEDED` | the booted capture table lacks the sensor mode, and `switch` regenerated and installed the overlay | reboot the Jetson, then call `on` again |
-| `on` answers `<port>/<link>: … boots on no row of this port's table (…)` | the mode is of another pixel format than the port's declaration runs, so its table carries no row for it | declare the mode on every camera node of the port (`nodes.<camera>.parameters.mode`) and call `switch`, or call `on` with a mode the answer names |
-| `on` answers `MISMATCH: declared …, answers as …` | another sensor sits behind the link | call `on` with the detected `sensor`, or fix the camera node's `type` |
+| `nxs mcp needs: pipx inject aliensense-nxs 'mcp<3,>=2'` | the `mcp` package is not installed | run the line the message names. In an environment pip made, it names `pip install 'aliensense-nxs[mcp]'` |
+| `up` answers `<port>: reboot needed` | the booted capture table lacks the sensor mode, and `compose` regenerated and installed the overlay | reboot the Jetson, then call `up` again |
+| `set` of `mode` answers `<port>/<link>: … boots on no row of this port's table (…)` | the mode is of another pixel format than the port's declaration runs, so its table carries no row for it | declare the mode on every camera node of the port (`nodes.<camera>.parameters.mode`) and call `compose`, or set a mode the answer names |
+| `up` answers `MISMATCH: declared …, answers as …` | another sensor sits behind the link | fix the camera node's `type` to the sensor that answers, then call `compose` |
 | the client lists no tools, or `Connection closed` at initialize | the server did not start: ssh asked for a password, or the client launched ssh with a minimal environment that hides the key agent (`SSH_AUTH_SOCK`) | run the ssh command by hand. Use the dedicated key the deploy guide restricts to the server, named by `IdentityFile` in `~/.ssh/config`, or hand the agent through in the client's `env`. Claude Desktop passes no agent socket |
-| `hub … does not answer` | deserializer unpowered, wrong bus, wrong module SKU in the boot config | `probe` without a port, and DEPLOY.md §2 of the camera kernel package |
-| `capture` fails, `Failed to create CaptureSession` | `nvargus-daemon` wedged by an earlier raw session | `sudo systemctl restart nvargus-daemon`, and `capture` restarts it once by itself |
-| `video did not lock` after `on` | a head holding stale state | `on` recovers once by itself. Check the cabling, then `on` again (§4.4) |
-| `suite_set` refuses `ambiguous` | two sections of the channel carry the field | pass `section` |
-| `suite_set` refuses `… — name the knob in the same --set batch` | a set moved a dependent knob (a mode change pulled the rate) | add the moved knob to `sets` after the set that moved it |
-| a tool refuses `<path>: declares the 1.0 form (ports and units), and this nxs reads api 3`, or `<path>.api: 2, an earlier declaration language, and this nxs reads api 3` | the declaration is in an earlier language | call `generate` with `dry_run: false`: it writes the declaration again in api 3 and keeps the earlier file beside it |
-| `reload` answers `played: false` | `nxsd` is not running, or the declaration is out of tune | `status` with no port, and start `nxsd` |
-| `nxs cam1 A stream` shows nothing for the agent | viewers need a display | agents use `capture`, and viewers are for a person at the screen |
+| `NXS Hub … does not answer` | deserializer unpowered, wrong bus, or a boot entry whose device tree is not this Jetson's | `generate` with `dry_run: true`. On a Jetson, `nxs compose --fdt <dtb>` at the terminal names its own device tree |
+| `its up schedule failed at step <n> (nxs-hub-cam1 vlock)` after `up` | a head holding stale state | check the cabling, then `up` again. `run` of the NXS Hub's `reset` power-dips the heads (§4.4) |
+| `nxs host run view cam1/A` shows nothing for the agent | viewers need a display | agents read `describe` with the port, and viewers are for a person at the screen |

@@ -1,0 +1,51 @@
+# NXS
+
+> WireSolver for camera and sensor rigs: NXS Pods, the NXS Hub and the `nxs` tool that settles a declared rig's physical connections and runs it on a Jetson or a SiMa.ai Modalix.
+
+## Guides
+
+- [WireSolver](https://aliensense.github.io/nxs-docs/guides/wiresolver/): WireSolver is the model of the NXS software.
+- [Guides](https://aliensense.github.io/nxs-docs/guides/): Read WireSolver for the model every guide runs.
+
+## Specifications
+
+- [NXS — Technical Specifications](https://aliensense.github.io/nxs-docs/reference/nxs-specifications/): The NXS Pod is a sensor computer that gives robotics teams plug-and-play access to the mikroBUS Click sensor ecosystem.
+- [NXS Smart Sensor Co-Processor — Device Reference](https://aliensense.github.io/nxs-docs/reference/nxs-device-reference/): The NXS Pod is a sensor co-processor.
+- [NXS — Click Personality Reference](https://aliensense.github.io/nxs-docs/reference/nxs-click-personalities/): An NXS personality is a Python class that *describes* a sensor.
+- [NXS — Cam Personality Reference](https://aliensense.github.io/nxs-docs/reference/nxs-cam-personalities/): A camera chain is an image sensor behind a serializer behind a deserializer link, with an NXS Pod beside the sensor.
+- [NXS host interface specification](https://aliensense.github.io/nxs-docs/reference/nxs-host-interface/): This document is the contract between an NXS device and any host that drives it.
+- [NXS — Integration & Operation Manual](https://aliensense.github.io/nxs-docs/reference/nxs-integration-manual/): The NXS software is WireSolver.
+- [NXS — MCP Tool Reference](https://aliensense.github.io/nxs-docs/reference/nxs-mcp/): `nxs mcp` serves the tool's actions to an AI agent as tools, one tool per action, with `generate`, `install` and `personality` beside them.
+- [NXS Device Interface](https://aliensense.github.io/nxs-docs/reference/nxs-device-interface/): This document is the contract between an NXS device and its host.
+- [NXS glossary](https://aliensense.github.io/nxs-docs/reference/nxs-glossary/): One word for each thing.
+
+## Blocks
+
+- [AS5047D click personality (as5047d)](https://aliensense.github.io/nxs-docs/reference/blocks/as5047d/): `as5047d` is the click personality of the ams AS5047D 14-bit magnetic rotary encoder.
+- [Encoder (encoder)](https://aliensense.github.io/nxs-docs/reference/blocks/encoder/): `encoder` encodes a camera link's frames.
+- [FXOS8700 click personality (fxos8700)](https://aliensense.github.io/nxs-docs/reference/blocks/fxos8700/): `fxos8700` is the click personality of the NXP FXOS8700CQ 6-axis accelerometer and magnetometer.
+- [IAM-20680 click personality (iam20680)](https://aliensense.github.io/nxs-docs/reference/blocks/iam20680/): `iam20680` is the click personality of the TDK InvenSense IAM-20680 3-axis gyroscope, 3-axis accelerometer.
+- [IIM-20670 click personality (iim20670)](https://aliensense.github.io/nxs-docs/reference/blocks/iim20670/): `iim20670` is the click personality of the TDK InvenSense IIM-20670 6-axis IMU.
+- [Sony IMX335 cam personality (framos,imx335)](https://aliensense.github.io/nxs-docs/reference/blocks/imx335/): `framos,imx335` is the Sony IMX335 cam personality for its head.
+- [Sony IMX900 cam personality (framos,imx900)](https://aliensense.github.io/nxs-docs/reference/blocks/imx900/): `framos,imx900` is the Sony IMX900 cam personality for its head.
+- [Blocks](https://aliensense.github.io/nxs-docs/reference/blocks/): Each page describes one block type the release ships, from its own description.
+- [NXS Hub (maxim,max96792a)](https://aliensense.github.io/nxs-docs/reference/blocks/max96792a/): The NXS Hub is the GMSL deserializer board on a host's camera connector, the MAX96792A deserializer.
+- [MAX96793 serializer (maxim,max96793)](https://aliensense.github.io/nxs-docs/reference/blocks/max96793/): The MAX96793 is the serializer at the far end of a link.
+- [MC6470 click personality (mc6470)](https://aliensense.github.io/nxs-docs/reference/blocks/mc6470/): `mc6470` is the click personality of the mCube MC6470 6-axis eCompass.
+- [MS5611 click personality (ms5611)](https://aliensense.github.io/nxs-docs/reference/blocks/ms5611/): `ms5611` is the click personality of the TE Connectivity MS5611-01BA03 barometer.
+- [NEO-M9N click personality (neo_m9n)](https://aliensense.github.io/nxs-docs/reference/blocks/neo-m9n/): `neo_m9n` is the click personality of the u-blox NEO-M9N GNSS receiver.
+- [NXS Module (nxs-module)](https://aliensense.github.io/nxs-docs/reference/blocks/nxs-module/): An NXS Module is a compute module that serves the NXS map at its NXS Pod door.
+- [NXS Pod (nxs-pod)](https://aliensense.github.io/nxs-docs/reference/blocks/nxs-pod/): The NXS Pod is a sensor computer with a mikroBUS socket and a camera head or none.
+- [ROS 2 node (ros2)](https://aliensense.github.io/nxs-docs/reference/blocks/ros2/): `ros2` publishes on ROS 2 what a declaration draws into it.
+- [ZED-F9P click personality (zed_f9p)](https://aliensense.github.io/nxs-docs/reference/blocks/zed-f9p/): `zed_f9p` is the click personality of the u-blox ZED-F9P multi-band RTK GNSS receiver.
+
+## Hosts
+
+- [Hosts](https://aliensense.github.io/nxs-docs/reference/hosts/): Each page describes one host package the release ships.
+- [Jetson host](https://aliensense.github.io/nxs-docs/reference/hosts/jetson/): `jetson` is the host package of the Jetson host.
+- [Generic Linux host](https://aliensense.github.io/nxs-docs/reference/hosts/linux/): `linux` is the host package of the generic Linux host.
+- [SiMa host](https://aliensense.github.io/nxs-docs/reference/hosts/modalix/): `modalix` is the host package of the SiMa host.
+
+## Examples
+
+- [Example gallery](https://aliensense.github.io/nxs-docs/reference/gallery/): Each rig below is a profile the assets carry under `/opt/aliensense/profiles/`.

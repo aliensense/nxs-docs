@@ -4,7 +4,7 @@ sidebar:
   order: 2
 ---
 
-Applies to: NXS v1.1 · product version 1.1.x
+Applies to: NXS v1.3 · product version 1.3.x
 
 | Document set | |
 |---|---|
@@ -12,35 +12,36 @@ Applies to: NXS v1.1 · product version 1.1.x
 | [Interface Description](../nxs-host-interface/) | transports, register map, commands, procedures |
 | [Integration & Operation Manual](../nxs-integration-manual/) | design-in, host setup, workflows |
 | [Click Personality Reference](../nxs-click-personalities/) | authoring personalities for unsupported sensors |
-| [Cam Personality Reference](../nxs-cam-personalities/) | describing camera chains for `nxs cam` |
+| [Cam Personality Reference](../nxs-cam-personalities/) | describing camera chains for the camera ports |
 | [MCP Tool Reference](../nxs-mcp/) | operating and configuring through an AI agent |
 | [FAQ](https://aliensense.github.io/nxs-docs/hardware/faq/) | frequently asked questions |
+| [NXS Device Interface](../nxs-device-interface/) | what a device serves at its doors, and how a host drives it |
 | [Glossary](../nxs-glossary/) | one word for each thing |
 | [Technical Specifications](../nxs-specifications/) | capability summary tables |
 
 ## 1. Product overview
 
-NXS is a sensor co-processor unit. It runs click personalities as sandboxed bytecode on an on-device virtual machine and serves calibrated samples in SI units to a host. The host link is I²C, Cyphal/serial over UART, or Cyphal/CAN over CAN-FD. Samples are scaled with the sensor's datasheet-nominal sensitivities. Where the datasheet defines the part's own compensation math, for example a barometer's temperature polynomial over its factory coefficients, it runs on the unit.
+The NXS Pod is a sensor co-processor. It runs click personalities as sandboxed bytecode on an on-device virtual machine and serves calibrated samples in SI units to a host. The host link is I²C, Cyphal/serial over UART, or Cyphal/CAN over CAN-FD. Samples are scaled with the sensor's datasheet-nominal sensitivities. Where the datasheet defines the part's own compensation math, for example a barometer's temperature polynomial over its factory coefficients, it runs on the NXS Pod.
 
-Calibration is per unit. A stored affine (M·v + b) per vector sensor applies in the SI tier, composed with the mount rotation the running personality's `orientation` row names. The raw sample stream carries unmodified sensor counts (§3.1). A personality is uploaded at runtime, so no firmware rebuild is needed per sensor. Every output field is self-described by name, type, scale/offset, canonical SI unit and semantic, so a host decodes any sensor without sensor-specific code. Sensors attach on a mikroBUS socket over I²C, SPI or UART.
+Calibration is per NXS Pod. A stored affine (M·v + b) per vector sensor applies in the SI tier, composed with the mount rotation the running personality's `orientation` parameter names. The raw sample stream carries unmodified sensor counts (§3.1). A personality is uploaded at runtime, so no firmware rebuild is needed per sensor. Every output field is self-described by name, type, scale/offset, canonical SI unit and semantic, so a host decodes any sensor without sensor-specific code. Sensors attach on a mikroBUS socket over I²C, SPI or UART.
 
 - Compute: 32-bit Arm Cortex-M4F @ 160 MHz
-- Flash: 512 KB, as a 48 KB bootloader, 2 × 220 KB firmware slots (A/B update) and 24 KB configuration storage
+- Flash: 512 KB, as a 48 KB bootloader, 2 × 220 KB firmware partitions (A/B update) and 24 KB configuration storage
 - SRAM: 112 KB
-- Firmware update: dual-slot with automatic rollback (watchdog 3 s, self-confirm ≈ 1 s), and a recovery path independent of the application
-- Persistent state: personality store (8 slots, click and cam personalities alike), subject-IDs, per-unit calibration record
-- Persistent device rows: node-ID, CAN bit timing, CAN termination, the decimation gate, per-subject decimation and sample FIFO depth ([Interface Description §6.4](../nxs-host-interface/))
+- Firmware update: A/B with automatic rollback (watchdog 3 s, self-confirm ≈ 1 s), and a recovery path independent of the application
+- Persistent state: personality store (one cam and one click personality, one per socket, in 24 KiB), subject-IDs, per NXS Pod calibration record
+- Persistent device parameters: node-ID, CAN bit timing, CAN termination, the decimation gate, per-subject decimation and sample FIFO depth ([Interface Description §6.4](../nxs-host-interface/))
 
 ## 2. Interfaces
 
 | Interface | Role | Electrical / framing | Defaults |
 |---|---|---|---|
-| I²C target | One map at two doors: host control and samples at the unit door, the capture stack's per-frame controls at the camera door | the unit door at `0x30` and the camera door at `0x31`, a 16-bit register pointer, ≤ 400 kHz. A smart camera serves the camera door alone | see [Interface Description §3 and §4](../nxs-host-interface/) |
+| I²C target | One map at two doors: host control and samples at the NXS Pod door, the capture stack's per-frame controls at the camera door | the NXS Pod door at `0x30` and the camera door at `0x31`, a 16-bit register pointer, ≤ 400 kHz. An NXS Camera serves the camera door alone | see [Interface Description §3 and §4](../nxs-host-interface/) |
 | UART host link | Cyphal/serial: full node surface (registers, services, subjects, DFU) | 460800 8N1 | also carries the update protocol in serial recovery, at 115200 |
-| CAN-FD | Cyphal/CAN: full node surface | default CAN FD 1 Mbps arbitration / 4 Mbps data, MTU 64. Sample points 0.875 / 0.750 on every profile. External transceiver on the carrier | selectable via `uavcan.can.bitrate` or the `can_bitrate` and `can_data_rate` rows, persisted and applied at reboot. The profiles are FD 1M/4M or 1M/2M, or Classic CAN 1M / 500k / 250k / 125k with MTU 8 |
-| mikroBUS socket | Sensor attachment | I²C (Fast-mode, 330 kHz on the wire), SPI, UART, RST, INT, PWM, AN | one click personality active at a time |
+| CAN-FD | Cyphal/CAN: full node surface | default CAN FD 1 Mbps arbitration / 4 Mbps data, MTU 64. Sample points 0.875 / 0.750 on every profile. External transceiver on the carrier | selectable via `uavcan.can.bitrate` or the `can_bitrate` and `can_data_rate` parameters, persisted and applied at reboot. The profiles are FD 1M/4M or 1M/2M, or Classic CAN 1M / 500k / 250k / 125k with MTU 8 |
+| mikroBUS socket | Sensor attachment | I²C (Fast-mode, 330 kHz on the bus), SPI, UART, RST, INT, PWM, AN | one click personality active at a time |
 
-On-board CAN split termination (v2 hardware) is software-switched and **off by default**, so a unit joins an already-terminated bus without loading it. Commission `aliensense.nxs.can_term` or the `can_term` row on the two units at the physical bus ends, or terminate externally. The v1.0 hardware always needs external 120 Ω termination. See [Interface Description §8.2](../nxs-host-interface/).
+On-board CAN split termination (v2 hardware) is software-switched and **off by default**, so an NXS Pod joins an already-terminated bus without loading it. Commission `aliensense.nxs.can_term` or the `can_term` parameter on the two NXS Pods at the physical bus ends, or terminate externally. The v1.0 hardware always needs external 120 Ω termination. See [Interface Description §8.2](../nxs-host-interface/).
 
 Physical connector assignment, absolute maximum ratings, electrical characteristics, and mechanical data are in the NXS product datasheet.
 
@@ -56,11 +57,11 @@ Physical connector assignment, absolute maximum ratings, electrical characterist
 | Scalar SI block base (11 subjects) | 6152 (block 6152–6162) |
 | Vendor services: GetOutputInfo / GetParamInfo / GetDriverInfo | 256 / 257 / 258 |
 
-All subject-IDs are commissionable Cyphal registers persisted on the device, set over a Cyphal transport, and the values above are the compiled defaults. The node-ID is a device row on every transport. See [Interface Description §6.7 and §8.2](../nxs-host-interface/).
+All subject-IDs are commissionable Cyphal registers persisted on the device, set over a Cyphal transport, and the values above are the compiled defaults. The node-ID is a device parameter on every transport. See [Interface Description §6.7 and §8.2](../nxs-host-interface/).
 
 ### 2.2 mikroBUS sensor socket
 
-Sensors attach on a standard mikroBUS socket. One click personality is active at a time, and the loaded personality selects which of the socket's buses it drives. A cam personality is a second kind of image in the same store. It programs the image sensor on the unit's own pod bus once per host request and never occupies the socket ([Interface Description §6.11](../nxs-host-interface/)).
+Sensors attach on a standard mikroBUS socket. One click personality is active at a time, and the loaded personality selects which of the socket's buses it drives. A cam personality shares the store, an image whose program runs as entries where a click personality's runs as a loop. It programs the image sensor on the NXS Pod's own NXS Pod bus once per host request and never occupies the socket ([Interface Description §6.11](../nxs-host-interface/)).
 
 | mikroBUS pin | Function |
 |---|---|
@@ -84,59 +85,64 @@ The bootloader tests `RST` and `CS` for continuity at every reset and enters ser
 
 ### 2.3 Status LED
 
-A green LED, active high. Every firmware and bootloader state drives a moving pattern. A static LED, dark or solid, always means the unit is not executing: unpowered, held in reset, or a fault before the bootloader starts.
+A green LED, active high. Every firmware and bootloader state but identify drives a moving pattern. A static dark LED always means the NXS Pod is not executing: unpowered, held in reset, or a fault before the bootloader starts. A LED lit for longer than 10 s means the same.
 
-Application patterns are short pulses on a dark background. Bootloader patterns invert that, a lit LED notched by dark winks, so the two are distinguished at a glance without counting.
+The application flashes on a dark background. The count of flashes says what executes, and the tempo says health. Bootloader patterns invert the background, a lit LED notched by dark winks, so the two are distinguished at a glance without counting.
+
+A job is a click personality measuring, or a cam personality whose sensor streams. A cam personality with its door READY and its head parked is not a job, and neither is one with no head. A stored personality that does not run is not a job either. `nxs describe <nxs-pod>` names the image each socket of an NXS Pod holds and runs.
 
 | LED pattern | Meaning |
 |---|---|
-| one short flash per second | idle — powered, no personality running |
-| double pulse ("heartbeat", second pulse longer), one per running job | one job running: a click personality measuring, or a cam personality whose last run left its sensor streaming |
-| two heartbeats back to back | two jobs running: a click personality measuring and a cam personality whose last run left its sensor streaming |
-| heartbeat + three fast ticks | samples were lost since boot or the last host-commanded personality restart. With two jobs running, the ticks follow two heartbeats |
-| fast blink (~5 Hz) | a sensor or a camera head not answering |
-| three-flash burst | personality fault (error code readable over any transport), or a camera run that faulted |
-| rapid strobe (~10 s) | identify — host-triggered locate (`IDENTIFY` command / `nxs identify`) |
+| one 60 ms flash per second | alive, nothing executing, a 60 ms flick. Personalities may be stored, and none runs |
+| one 300 ms pulse per second on a dark background | bootloader: no bootable image, awaiting an upload. A short flick is the application idle, and a long pulse is the bootloader |
+| two 60 ms flashes per second, 200 ms apart | one job executing |
+| three 60 ms flashes per second, 200 ms apart | two jobs executing: a click personality measuring and a cam personality streaming |
+| steady 4 Hz blink, 125 ms lit and 125 ms dark | a fault, in place of the count: the camera door in FAULT, a click personality fault, or a sensor or head not answering its probe. A click personality fault's error code is readable over the bus. The count returns when the firmware recovers. An NXS Pod whose camera streams shows the blink while its Click does not answer. So does one whose Click measures after a configure its head did not answer |
+| solid lit for 10 s | identify (`IDENTIFY` command or `nxs <nxs-pod> run identify`), then the pattern it interrupted |
 | lit, one dark wink per second | bootloader verifying the firmware image |
 | lit, two dark winks per second | bootloader held in serial recovery, awaiting an upload |
 | lit, three dark winks per second | firmware update applying — do not remove power |
-| single 300 ms pulse per second | no valid firmware image, awaiting an upload |
-| static — dark or solid | unit not executing |
+| static dark, or lit for longer than 10 s | NXS Pod not executing |
 
 ## 3. Performance and limits
 
 | Quantity | Value |
 |---|---|
 | Supported hosts | NVIDIA Jetson Orin Nano Developer Kit, p3768 carrier, on Jetson Linux 36.4.4, which is JetPack 6.2.1, and 39.2.1, which is JetPack 7.2.1. Other carriers and releases on request |
-| Camera ports | the Hub on CAM0 or CAM1 with links A and B, or one camera on a connector without a Hub. That camera is a head whose personality the host runs, or a smart camera. 2 or 4 CSI lanes per port |
-| Host interface version (`PROTO_VERSION`) | 2 |
-| Map layout version (`MAP_VERSION`) | 1 |
-| NXS image format version (major.minor) | 1.1, the product's major and minor |
+| Camera ports | the NXS Hub on CAM0 or CAM1 with links A and B, or one camera on a connector without an NXS Hub. That camera is a head whose personality the host runs, or an NXS Camera, which rides an NXS Hub's link with no NXS Pod too. 2 or 4 CSI lanes per port |
+| Release (`RELEASE`) | 1.3.0, the four bytes `0x00000301` ([Interface Description §2](../nxs-host-interface/)) |
+| Module kind (`MODULE_KIND`) | 1 on every NXS Pod, with a camera head or none, so an NXS Pod reads 1 too ([Interface Description §4.1](../nxs-host-interface/)) |
+| NXS image format version (major.minor) | 1.3, the product's major and minor |
 | Sample size | ≤ 128 bytes (≤ 110 through the I²C sample record — [Interface Description §6.3](../nxs-host-interface/)) |
 | Output fields per personality | 16 |
 | Parameters per personality | 16 |
 | Personality bytecode | ≤ 4096 bytes |
-| Serialized personality image | ≤ 6144 bytes |
-| Descriptor trailer | ≤ 4096 bytes |
+| Serialized personality image | ≤ 8192 bytes |
+| Descriptor trailer | ≤ 8192 bytes in a personality image. A schedule image's takes up to the image's 32,768 bytes |
 | Map | 64 parameter rows, 16 output rows and 16 modes in the layout, 16 parameter rows per personality ([Interface Description §4](../nxs-host-interface/)) |
 | Register pointer | 2 bytes, the high byte first ([Interface Description §3.1](../nxs-host-interface/)) |
 | Sensor register address in a personality | 8 bits, or 16 bits under a 2-byte I²C profile ([Interface Description §10.2](../nxs-host-interface/)) |
-| Host I²C link through the Hub (GMSL2 control channel) | about 33 µs per byte and 0.19 ms per transaction. One pod at 200 Hz drained every 40 ms, the tool's period, takes about 18 % of the channel |
+| Host I²C link through the NXS Hub (GMSL2 control channel) | about 33 µs per byte and 0.19 ms per transaction. One 200 Hz NXS Pod of 14-byte samples, drained every 22.5 ms, takes about 22 % of the channel |
 | Personality / parameter / output-field name | 15 characters, in a 16-byte field |
 | Unit string | 6 characters, in a row's 6-byte `UNIT` field |
 | Value name | 31 characters ([Interface Description §10.1](../nxs-host-interface/)) |
 | Port rows per image | 16 ([Interface Description §10.1](../nxs-host-interface/)) |
-| Parameter value set | ≤ 16 values, ≤ 8 when a value passes 16 bits |
+| Parameter value set | ≤ 16 values. Nine or more where a value passes 16 bits ride a `ROW_VALUES` record ([NXS Device Interface §6](../nxs-device-interface/)) |
 | Patch sites per parameter | ≤ 2 |
 | Communication profiles per image | 3 |
-| Personality store slots | 8 |
+| Personality store sockets | 2 on an NXS Pod, `CAMERA` and `CLICK`, one image each. 6 on an NXS Module, `SCHEDULE` and `IMAGE_0` to `IMAGE_4`. An NXS Module of 32 sockets adds `SCHEDULE_1`, `IMAGE_5` and up to 16 FILE sockets. The directory holds `STORE_TABLE_SOCKETS`, 32 entries ([NXS Device Interface §5](../nxs-device-interface/)) |
+| Schedule image on an NXS Module | ≤ its row `store_max`, 8,192 bytes by default and 32,768 at most, in its `SCHEDULE` socket, or in `SCHEDULE_1` on an NXS Module of 32 sockets. The images a schedule names take its IMAGE sockets |
+| Camera personalities per door | 1, on an NXS Pod, an NXS Camera and an NXS Module alike |
+| Blocks per graph image (`CONTEXT_SLICES_MAX`) | 32, one slice of the port Context each, while the image's 128 programs and its 32,768 bytes hold them ([Interface Description §12](../nxs-host-interface/)) |
+| Policy entries per port Context (`CONTEXT_POLICIES_MAX`) | 32 |
+| Resources per graph image (`GRAPH_RESOURCES_MAX`) | 8 |
 | I²C upload and firmware chunk | 128 bytes of data after a 4-byte cursor ([Interface Description §6.1](../nxs-host-interface/)) |
 | Cyphal file-pull chunk | 256 bytes |
-| Firmware image (update slot capacity) | ≤ 221,184 bytes ([Interface Description §11](../nxs-host-interface/)) |
+| Firmware image (update partition capacity) | ≤ 221,184 bytes ([Interface Description §12](../nxs-host-interface/)) |
 | Firmware rollback watchdog | 3 s |
 | CAN bit-timing profiles | FD 1M/4M (default) and 1M/2M, Classic 1M, 500k, 250k and 125k |
 | CAN termination | on-board split termination (v2 hardware), software-selected, off by default |
-| Multi-unit time synchronization (unit-to-unit) | typical 0.1 ms, max 0.5 ms on I²C and CAN-FD host links, millisecond-class on serial. Host-disciplined. Each push carries its own validity window. The `nxs` tools set it to ten times their push cadence, so ten consecutive lost pushes end the discipline ([Interface Description §6.8](../nxs-host-interface/)). Each unit serves its live error bound |
+| Time synchronization between NXS Pods | typical 0.1 ms, max 0.5 ms on I²C and CAN-FD host links, millisecond-class on serial. Host-disciplined. Each push carries its own validity window. The `nxs` tools set it to ten times their push cadence, so ten consecutive lost pushes end the discipline ([Interface Description §6.8](../nxs-host-interface/)). Each NXS Pod serves its live error bound |
 
 Sample-rate ceilings are sensor- and transport-bound. The supported-sensor table below lists each personality's configurable rate range. Per-subject decimation thins the SI subjects independently of the raw stream (see [Integration & Operation Manual](../nxs-integration-manual/)).
 
@@ -146,19 +152,19 @@ Classic-CAN profiles cap every frame at 8 bytes, so a 128-byte `RawSample` spans
 
 | Quantity | Correction | Solve |
 |---|---|---|
-| Gyro bias | offset (b) | on-device still-average, and it also runs once at every boot |
-| Accelerometer scale and bias | per-axis scale and offset (diagonal M, b) | host wizard, six poses plus two check poses (`nxs calibrate accel`) |
+| Gyro bias | offset (b) | on-device still-average, and it also runs once after every power-up, at the Click's first measurement |
+| Accelerometer scale and bias | per-axis scale and offset (diagonal M, b) | host wizard, six poses plus two check poses (`nxs <nxs-pod> run calibrate accel`) |
 | Magnetometer hard and soft iron | full affine (M, b) | on-device in-situ ellipsoid fit |
 | Encoder zero | scalar offset on the `angle` output | declared from the current angle |
-| Mount rotation | one of 24 axis-aligned rotations, composed onto every vector bucket | declared at installation, as the IMU or magnetometer personality's `orientation` row |
+| Mount rotation | one of 24 axis-aligned rotations, composed onto every vector bucket | declared at installation, as the IMU or magnetometer personality's `orientation` parameter |
 
 The correction applies in the SI tier only. The Cyphal `uavcan.si.sample.*` subjects carry calibrated values, while the `RawSample` stream and the I²C sample window carry raw counts. The served record lets a host reproduce the calibrated values from the raw counts exactly. Magnetometer calibration runs mounted in the vehicle, because the iron the fit removes belongs to the installation.
 
-Every on-device solve is fail-safe. A refused fit, from insufficient coverage, degenerate geometry or a failed self-check, reports its errno and leaves the stored calibration unchanged. A per-bucket personality guard ties each solved calibration to the personality it was solved against. Under a different personality the stale affine is not applied. Wire surface and record layout: [Interface Description §6.9](../nxs-host-interface/). Operator procedures: [Integration & Operation Manual §4.9](../nxs-integration-manual/).
+Every on-device solve is fail-safe. A refused fit, from insufficient coverage, degenerate geometry or a failed self-check, reports its errno and leaves the stored calibration unchanged. A per-bucket personality guard ties each solved calibration to the personality it was solved against. Under a different personality the stale affine is not applied. The transport surface and the record layout: [Interface Description §6.9](../nxs-host-interface/). Operator procedures: [Integration & Operation Manual §4.9](../nxs-integration-manual/).
 
 ## 4. Shipped personalities
 
-Click personalities ship with the product and are uploaded by name (`nxs upload <name>`). Every output with a recognized SI semantic is in its canonical SI unit. Fields outside that vocabulary carry their explicitly declared unit (`%RH`, NMEA text). Scale-tracked parameters (full-scale ranges) retune the output scale live, without re-upload.
+Click personalities ship with the product, each in a node package of its own, which `nxs install` installs. An NXS Pod takes one by name (`nxs <nxs-pod> run upload <name>`). Every output with a recognized SI semantic is in its canonical SI unit. Fields outside that vocabulary carry their explicitly declared unit (`%RH`, NMEA text). Scale-tracked parameters (full-scale ranges) retune the output scale live, without re-upload.
 
 | Personality | Sensor | Bus | Parameters (default) | Outputs |
 |---|---|---|---|---|
@@ -173,25 +179,35 @@ Click personalities ship with the product and are uploaded by name (`nxs upload 
 
 For sensors outside this table, see the [Click Personality Reference](../nxs-click-personalities/). Personalities are authored against a public DSL, with AI-assisted generation from the sensor datasheet as the primary flow.
 
-Cam personalities ship in the personalities package and land in a store slot per link (`nxs cam1 A upload <name>`, [Integration & Operation Manual](../nxs-integration-manual/)). Each runs every mode its program carries that the port's capture table takes, one bit depth and one Bayer phase per port. The rates run from the kernel driver's minimum to a ceiling. The sensor datasheet's recommended frame and the Hub's CSI lanes give that ceiling at the line the port runs. A pair runs the deserializer datasheet's line, or the longer one `on` finds on the rig. `nxs <port> caps` lists the ranges per port, and `on` verifies the rate the rig delivers ([Cam Personality Reference](../nxs-cam-personalities/)).
+Each cam personality ships sealed in a node package of its own, `aliensense-nxs-imx900` or `aliensense-nxs-imx335`, which `nxs install` installs. It lands in the `CAMERA` socket of the link's NXS Pod (`nxs nxs-pod-cam1-a run upload <name>`, [Integration & Operation Manual](../nxs-integration-manual/)).
 
-| Personality | Sensor | Mode | Rates on 2 CSI lanes |
+A cam personality runs every mode its program carries that the port's capture table takes, one bit depth and one Bayer phase per Jetson port. The rates run from the kernel driver's minimum to a ceiling. The sensor datasheet's recommended frame and the NXS Hub's CSI lanes give that ceiling at the line the port runs. A pair runs the deserializer datasheet's line, or the longer one `nxs up` finds on the rig. `nxs describe <port>/<link>` lists the ranges per port, and `nxs up` verifies the rate the rig delivers.
+
+On a Jetson that range starts at the lowest rate the connector's `<connector>_frame_gap` row takes whole. That is 19.58 fps for one IMX900 at 1920x1080 on two lanes, and 17.38 fps for the pair ([Cam Personality Reference](../nxs-cam-personalities/)).
+
+| Personality | Sensor | Mode | Rates on a Jetson's 2 CSI lanes at 2400 Mbps |
 |---|---|---|---|
-| `imx900` | Sony IMX900, global shutter | 1920x1080 RAW10 | 1 camera, 1.50–160.49 fps. 2 cameras, 1.50–80.13 fps |
-| `imx900` | Sony IMX900, global shutter | 2064x1552 RAW12 | 1 camera, 1.50–72.06 fps |
-| `imx900` | Sony IMX900, global shutter | 2064x1552 RAW10 | 1 camera, 1.50–117.03 fps. 2 cameras, 1.50–54.75 fps |
-| `imx335` | Sony IMX335, rolling shutter | 1920x1080 RAW10 | 1 camera, 1.50–59.84 fps |
+| `imx900` | Sony IMX900, global shutter | 1920x1080 RAW10 | 1 camera, 19.58–154.13 fps. 2 cameras, 17.38–77.17 fps |
+| `imx900` | Sony IMX900, global shutter | 2064x1552 RAW12 | 1 camera, 17.11–72.06 fps |
+| `imx900` | Sony IMX900, global shutter | 2064x1552 RAW10 | 1 camera, 18.49–105.18 fps. 2 cameras, 15.73–52.65 fps |
+| `imx335` | Sony IMX335, rolling shutter | 1920x1080 RAW10 | 1 camera, 16.32–59.84 fps |
 
 On 2 CSI lanes the frame-synced IMX900 1920x1080 pair runs at 30 and 50 fps, and on 4 CSI lanes at 60 fps.
 
-A smart camera serves the capture cells of the map alone, at `0x31` on its port's own bus, with no unit door. Its cam personality, of the `native` law family, describes the rows and the modes it serves, and the host never uploads it. The host drives it through the camera door, as it drives a pod's ([Interface Description §6.12](../nxs-host-interface/)).
+An NXS Camera serves the capture cells of the map and its own description, with no NXS Pod door. It answers at `0x31` on a connector's own bus, or at its link's camera alias behind an NXS Hub. Its cam personality, of the `native` law family, describes the parameters and the modes it serves, and the host never uploads it. The host drives it through the camera door, as it drives an NXS Pod's ([Interface Description §6.12](../nxs-host-interface/)).
 
 ## 5. Versioning
 
 The product version is `MAJOR.MINOR.PATCH`.
 
-- MAJOR: the host-facing contract (the map, served Cyphal types, image format) changed incompatibly. Requalify the integration. One exception: a unit's interface version moves inside a MINOR when the released tool upgrades every shipped unit in the field.
-- MINOR: the personality image format grew by a new opcode, image kind or trailer record. Rebuild personality images with the matching `nxs` tool.
+- MAJOR: the host-facing contract (the map, served Cyphal types, image format) changed incompatibly. A layout moved, or a field went or changed its meaning. Requalify the integration. One exception: an NXS Pod of an earlier interface, release 1.0, 1.1 or 1.2, serves another map inside MAJOR 1. `nxs compose` upgrades it in the field ([Integration Manual §3.7](../nxs-integration-manual/)).
+- MINOR: the contract grew into reserved space. That is a new cell, region type, record type, parameter id, port type, law family or command. It is also a new opcode or execution model of the personality image format. Rebuild personality images with the matching `nxs` tool.
 - PATCH: drop-in, always.
 
-The device self-reports all contract versions at runtime (`PROTO_VERSION` at `0x0019`, `MAP_VERSION` at `0x0001`, the `.nxs` header, `GetInfo`). Full model: [Interface Description §2/§10.1](../nxs-host-interface/).
+A host reads a device of its own MAJOR at any MINOR and ignores the cells, ids and records it does not know. It refuses another MAJOR. So a 1.3 tool reads an NXS Pod of a later 1.x release and never flashes its firmware down.
+
+A host package is no public contract. Its `host.yaml`, its programs and the class that implements the host belong to the `nxs` release that ships them. The tool loads a host package built for its own `MAJOR`, a later `MINOR` among them. It refuses a package of another `MAJOR`, naming both releases.
+
+An NXS Pod updated from a release before 1.3 finds its personality store in another layout. It empties the store, and `nxs compose` uploads the declared personalities again. The configuration and the calibration stay.
+
+The device self-reports all contract versions at runtime (`RELEASE` at `0x0026`, the `.nxs` header, `GetInfo`). Full model: [Interface Description §2/§10.1](../nxs-host-interface/).
