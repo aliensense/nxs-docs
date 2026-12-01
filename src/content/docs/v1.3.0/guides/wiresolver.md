@@ -80,7 +80,7 @@ cp /opt/aliensense/profiles/two-hubs-four-cameras.yaml /etc/aliensense/suite.yam
 nxs compose
 ```
 
-On the Jetson each NXS Hub's output solves 2 lanes at 2400 Mbps.
+On the Jetson each NXS Hub's output solves 2 lanes at 2400 Mbps. [Four cameras on two NXS Hubs](../four-cameras/) runs this rig step by step, with what each command prints.
 
 ## 2. The same rig on a Modalix
 
@@ -129,6 +129,8 @@ These are the lines the rig profile `one-hub-two-pods` declares for its own MS56
 2. Write the lines into `/etc/aliensense/suite.yaml`.
 3. Run `nxs compose`.
 
+[Multi-sensor dashboard on ROS 2](../multi-sensor-dashboard/) runs a rig with this Click and plots its samples.
+
 ## 4. An NXS Camera on a link
 
 A native head is a head that programs its own sensor and serves the capture cells of the map and its own description. An NXS Camera is a camera built on a native head, such as an image sensor that an FPGA runs. It answers the camera door alone, with no NXS Pod.
@@ -151,7 +153,10 @@ The node `nxs-pod-cam0-b` and its connection `nxs-pod-cam0-b.ser` leave the decl
 3. Write the lines into `/etc/aliensense/suite.yaml`.
 4. Run `nxs compose`.
 
+[Custom cam personality](../custom-camera/) shows how a cam personality is written and installed.
+
 ## Next steps
 
+* Choose your host and your first rig: [Choosing a host and a rig](../getting-started/).
 * Read the words of the model: [Glossary](../../reference/nxs-glossary/).
 * Read the declaration and the six actions in full: [Integration & Operation Manual](../../reference/nxs-integration-manual/).

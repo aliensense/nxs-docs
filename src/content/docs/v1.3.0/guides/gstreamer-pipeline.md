@@ -1,0 +1,261 @@
+---
+title: A camera link in a GStreamer pipeline
+sidebar:
+  order: 11
+slug: v1.3.0/guides/gstreamer-pipeline
+---
+
+Two IMX900 camera NXS Pods on the NXS Hub on CAM1, their frames in GStreamer pipelines of your own. You end with both links in one pipeline at 30 fps, each buffer stamped with its frame's hardware stamp. `nxsd` keeps publishing the same frames on ROS 2 beside your pipelines.
+
+## You need
+
+* A host set up with its deployment guide, [NVIDIA Jetson](../deploy-jetson/) or [SiMa.ai Modalix](../deploy-modalix/).
+* The rig of [Multi-sensor dashboard on ROS 2](../multi-sensor-dashboard/), composed and streaming. Its two camera NXS Pods sit on links A and B of the NXS Hub on CAM1, frame-synced.
+
+An NXS Pod is the sensor computer at the far end of a coax link, here with a camera head on it. The NXS Hub is the GMSL deserializer board on a camera connector of your host, with two coax links, `A` and `B`. `nxs` calls that connector a port, `cam1`.
+
+## 1. Install the gstreamer node
+
+The `gstreamer` node is `nxssrc`, a GStreamer source element of one camera link. The deployment guide's `nxs install` builds it with every node. Install it alone:
+
+```sh
+nxs install gstreamer
+```
+
+```
+installed gstreamer X.Y.Z, nxssrc for GStreamer 1.24
+```
+
+The install builds the element against your host's GStreamer, after apt installs the build packages your host lacks. It puts `libgstnxs.so` in `~/.local/share/gstreamer-1.0/plugins`, which GStreamer reads for every pipeline you run. The line names the GStreamer release the element is built for. A second run with nothing changed builds nothing.
+
+The build packages leave out GStreamer's own commands, `gst-inspect-1.0` and `gst-launch-1.0`. Install them:
+
+```sh
+sudo apt install -y gstreamer1.0-tools
+```
+
+A host that has them already prints `gstreamer1.0-tools is already the newest version`. Check the element:
+
+```sh
+gst-inspect-1.0 nxssrc
+```
+
+```
+Factory Details:
+  Rank                     none (0)
+  Long-name                NXS link source
+  Klass                    Source/Video
+  Description              A camera link's frames with their hardware stamps: the capture's own memory where downstream's caps name it, else one copy
+  Author                   Aliensense
+…
+  capture             : A link's capture file, in place of port and link
+…
+  format              : The image the session hands out, mono8, rgb8 or nv12, in place of the capture file's; on a served link the owner's, which rgba8 names for a colour link's device buffers
+…
+  link                : The port's camera link, A
+…
+  port                : The port, cam0: with link, the capture file of the generation the host runs
+…
+```
+
+GStreamer finds the element, and the four properties shown name the link and the image.
+
+## 2. Attach a pipeline to a link
+
+`nxsd` runs a camera node on each link the declaration draws into the `ros2` node, as the dashboard's profile draws both. That node is the link's owner, the one process that holds the link's capture session. `nxssrc` attaches to the owner and opens no session of its own, so your pipeline runs beside the ROS 2 topics. Keep `nxsd` running and run link A into a sink:
+
+```sh
+gst-launch-1.0 nxssrc port=cam1 link=A num-buffers=300 ! fakesink
+```
+
+```
+Setting pipeline to PAUSED ...
+Pipeline is live and does not need PREROLL ...
+Setting pipeline to PLAYING ...
+…
+nxssrc0: cam1/A framos,imx900 1920x1080 RGB 30 fps, stamps hardware
+```
+
+The element's line names the link, its camera, the frame's geometry and format, and the link's rate. The pipeline ends by itself after 300 frames, 10 s at the link's 30 fps.
+
+The element asks the owner for each frame and gets the newest one it has not had. A pipeline that stalls loses its own frames, and the capture never waits for it. On a host whose nodes leave out `ros2`, `nxsd` runs `nxs-camera-owner` on each link, and your pipeline attaches to it the same way.
+
+## 3. Run two pipelines on one link
+
+Every consumer of a link attaches to the same owner. In a first terminal, run link A for 1800 frames, 60 s at the link's 30 fps:
+
+```sh
+gst-launch-1.0 nxssrc port=cam1 link=A num-buffers=1800 ! fakesink
+```
+
+Leave it running. Within that minute, run a second pipeline on link A in a second terminal:
+
+```sh
+gst-launch-1.0 nxssrc port=cam1 link=A num-buffers=300 ! fakesink
+```
+
+```
+…
+nxssrc0: cam1/A framos,imx900 1920x1080 RGB 30 fps, stamps hardware
+```
+
+Both pipelines run, and link A's ROS 2 topic keeps its rate. The second pipeline ends after 300 frames, and the first after its 1800. A link offers 8 seats to its consumers. A consumer past the last seat ends with `cam1/A: every seat of the link's frames is taken (8)`.
+
+## 4. Pick the image
+
+An attached element hands on the owner's image. The capture file names `rgb8` for a colour camera and `mono8` for a monochrome one. The caps are `video/x-raw` at the link's geometry and rate, in `RGB` or `GRAY8`. The `format` property stays empty or names that image. Ask for NV12 to see the refusal:
+
+```sh
+gst-launch-1.0 nxssrc port=cam1 link=A format=nv12 num-buffers=300 ! fakesink
+```
+
+```
+…
+ERROR: from element /GstPipeline:pipeline0/GstNxsSrc:nxssrc0: cam1/A: the link's frames are rgb8, not nv12: convert in the pipeline
+```
+
+The owner converts for no consumer. Leave `format` empty and convert in your pipeline with `videoconvert`:
+
+```sh
+gst-launch-1.0 nxssrc port=cam1 link=A num-buffers=300 ! videoconvert ! video/x-raw,format=NV12 ! fakesink
+```
+
+```
+…
+nxssrc0: cam1/A framos,imx900 1920x1080 RGB 30 fps, stamps hardware
+```
+
+The element hands on RGB, and `videoconvert` turns each buffer into NV12 for the sink. The pipeline ends by itself after 300 frames.
+
+## 5. Read the hardware stamp
+
+Run both links of the NXS Hub in one pipeline:
+
+```sh
+gst-launch-1.0 nxssrc port=cam1 link=A num-buffers=300 ! fakesink nxssrc port=cam1 link=B num-buffers=300 ! fakesink
+```
+
+```
+…
+nxssrc0: cam1/A framos,imx900 1920x1080 RGB 30 fps, stamps hardware
+nxssrc1: cam1/B framos,imx900 1920x1080 RGB 30 fps, stamps hardware
+```
+
+Each element attaches to its link's owner. On a SiMa.ai Modalix too, both links stream under the port's owners, and a pipeline attaches to either link.
+
+Each buffer's PTS is its frame's stamp on the pipeline's clock, under the same law as the ROS 2 camera node's `header.stamp`. Each buffer also carries a `GstReferenceTimestampMeta` with the caps `timestamp/x-nxs-frame`. It holds the frame's start of frame in nanoseconds on `CLOCK_MONOTONIC`, the capture hardware's own stamp. The buffer's offset is the frame's index in the link's sequence.
+
+The NXS Hub triggers both cameras together, so a frame of A and the frame of B it pairs with carry stamps close together. Pair each frame of A with the frame of B whose stamp is nearest, within half a frame period. Read the stamp in an element of your own with `gst_buffer_get_reference_timestamp_meta()` and the caps `timestamp/x-nxs-frame`. The pipeline ends by itself after 300 frames, 10 s at the link's 30 fps.
+
+## 6. Hand the frame on without a copy
+
+The caps of the element after `nxssrc` pick each frame's memory. An element whose caps name a device memory gets a device seat, the capture's own buffer, and no process copies the frame. Any other element gets one copy. On a Jetson that buffer is `NVMM` memory in RGBA, which NVIDIA's `nvvidconv` names in its caps. So `nvvidconv` and `nvjpegenc` take the frame as it is. Encode link A to JPEG:
+
+```sh
+gst-launch-1.0 nxssrc port=cam1 link=A num-buffers=300 ! nvvidconv ! nvjpegenc ! fakesink
+```
+
+```
+…
+nxssrc0: cam1/A framos,imx900 1920x1080 RGBA 30 fps, stamps hardware
+```
+
+The caps carry `video/x-raw(memory:NVMM)` in `RGBA`, and no CPU copies the picture. A device seat holds two frames at a time, one in flight and one the sink keeps. The pipeline ends by itself after 300 frames, 10 s at the link's 30 fps.
+
+A caps filter after `nxssrc` forces a memory. `video/x-raw ! videoconvert ! video/x-raw,format=RGBA` before `nvvidconv` forces a copy, since `nvvidconv` takes RGBA from system memory and no 3-byte RGB. `video/x-raw(memory:NVMM)` forces the device memory into an element that names none.
+
+A link offers 4 device seats. A fifth pipeline into `nvvidconv` takes a copy seat and says `cam1/A: every device seat of the link's frames is taken: a copy seat instead`. A fifth that forces the device memory ends with `cam1/A: every device seat of the link's frames is taken (4): take a copy seat, or end a consumer`. A SiMa Modalix owner serves copies alone, so its pipelines take a copy seat.
+
+## 7. Serve the port without nxsd
+
+`nxs-camera` runs a port's owners on a host where `nxsd` does not run, and your pipelines attach to them as before. Stop `nxsd` and serve the port in a first terminal:
+
+```sh
+sudo systemctl stop nxsd
+nxs-camera cam1
+```
+
+```
+…
+cam1/A: frames served at /var/lib/aliensense/cam/frames/cam1-A (rgb8 1920x1080, 8 seats; device buffers rgba8 NVMM, 4 seats of 2 frames)
+…
+cam1/B: frames served at /var/lib/aliensense/cam/frames/cam1-B (rgb8 1920x1080, 8 seats; device buffers rgba8 NVMM, 4 seats of 2 frames)
+```
+
+Each served line names a link's socket, its image and its seats. The owners' lines print in this terminal. Run step 2's pipeline in a second terminal, and it attaches as under `nxsd`.
+
+Press Ctrl+C in the first terminal. `nxs-camera` ends its owners and exits 0, and each attached pipeline says `cam1/A: the link's owner ended` and stops.
+
+:::note[A pipeline with nothing serving its link]
+With neither `nxsd` nor `nxs-camera` running, `nxssrc` opens the link's session in its own process and holds it alone. A second consumer then ends with the holder's line and the step that serves every consumer:
+
+```
+cam1/A: a GStreamer pipeline (pid 4321) holds the link's capture session alone
+  - end it: the link's owner then serves every consumer (nxs-camera cam1 A where nxsd is stopped)
+```
+:::
+
+## 8. Start a consumer of your own on a Jetson
+
+A consumer that is not `nxssrc`, such as NVIDIA's `nvarguscamerasrc`, opens a capture session of its own and attaches to no owner. A second session on a link's camera fails both. So run it with `nxsd` stopped and no `nxs-camera` running, as step 7 leaves your host. Bring the port up yourself:
+
+```sh
+nxs up cam1
+```
+
+```
+…
+cam1: up, generation 1
+cam1: ros2-cam1-A, ros2-enc-cam1-a, ros2-cam1-B, ros2-enc-cam1-b, ros2-nxs-pod-cam1-a, ros2-nxs-pod-cam1-b, enc-cam1-a and enc-cam1-b need nxsd: sudo systemctl start nxsd
+```
+
+The port is up on the current generation. The last line names the consumers that start under `nxsd` alone, so none of them runs in this step. Without `nxsd`, nothing marks a lost link down. A restart of the capture service leaves the links unnumbered until your next `nxs up cam1`.
+
+This consumer does not restart the port's output either. On a Jetson, open it first, then run the NXS Hub's output gate off and on. Read the link's camera number in the capture stack:
+
+```sh
+grep camera_id /var/lib/aliensense/cam/capture/cam1-A
+```
+
+```
+camera_id=1
+```
+
+Start the source on that number for 300 buffers, and run the gate 3 s later, once its session is open. The sink prints one `chain` line for each buffer, and bash's own `time` times the run:
+
+```sh
+(sleep 3; nxs nxs-hub-cam1 run gate-off; nxs nxs-hub-cam1 run gate-on) &
+TIMEFORMAT='%R s'; time gst-launch-1.0 -v nvarguscamerasrc sensor-id=1 num-buffers=300 ! fakesink silent=false > /tmp/argus.log 2>&1
+wait; grep -c chain /tmp/argus.log
+```
+
+```
+…
+… s
+300
+```
+
+The port's output starts again under the open session, and the session takes its frames from that start. The pipeline ends by itself after its 300th frame. At the link's 30 fps the run takes at least 10 s, and the count reads `300`. A shorter run or a lower count is a stream that ended early. `gst-launch-1.0` exits 0 for that stream too.
+
+## 9. Give the port back to nxsd
+
+`nxsd` starts no camera node on a link that a lone session holds, so end every pipeline first. Then start `nxsd`:
+
+```sh
+sudo systemctl start nxsd
+nxs describe cam1
+```
+
+```
+cam1/A: framos,imx900 1920x1080 RAW10, up
+cam1/B: framos,imx900 1920x1080 RAW10, up
+…
+```
+
+`nxsd` keeps the port up again and runs its camera nodes on both links, and your pipelines attach to them. While `nxs describe cam1` prints `cam1: nxsd is bringing the port up`, wait and run it again.
+
+## Next steps
+
+* Publish the same links on ROS 2: [Multi-sensor dashboard on ROS 2](../multi-sensor-dashboard/).
+* Run a head without an NXS Pod: [Camera head without an NXS Pod](../bare-camera/).
+* Read the rules of several programs on one link: [Integration & Operation Manual](../../reference/nxs-integration-manual/) §4.11.

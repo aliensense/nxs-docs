@@ -6,6 +6,22 @@
 
 - [WireSolver](https://aliensense.github.io/nxs-docs/guides/wiresolver/): WireSolver is the model of the NXS software.
 - [Guides](https://aliensense.github.io/nxs-docs/guides/): Read WireSolver for the model every guide runs.
+- [Choosing a host and a rig](https://aliensense.github.io/nxs-docs/guides/getting-started/): Pick your host and the rig you build first.
+- [NVIDIA Jetson deployment guide](https://aliensense.github.io/nxs-docs/guides/deploy-jetson/): A Jetson Orin Nano developer kit, freshly flashed with JetPack 6.2.1 or JetPack 7.2.1, with nothing on its camera connectors.
+- [SiMa.ai Modalix deployment guide](https://aliensense.github.io/nxs-docs/guides/deploy-modalix/): A SiMa.ai Modalix developer kit on SiMa's eLxr image of release 2.1.3.
+- [Getting started with the NXS Pod](https://aliensense.github.io/nxs-docs/guides/unboxing/): One NXS Pod with an FXOS8700 Click, on an NXS Hub on your host's CAM1, the port `nxs` calls `cam1`.
+- [Multi-sensor dashboard on ROS 2](https://aliensense.github.io/nxs-docs/guides/multi-sensor-dashboard/): Two IMX900 cameras, an IMU and a barometer on one NXS Hub, both cameras locked to one frame trigger.
+- [Four cameras on two NXS Hubs](https://aliensense.github.io/nxs-docs/guides/four-cameras/): Four IMX900 camera NXS Pods on two NXS Hubs, one NXS Hub on each camera connector, and an IMU on one NXS Pod.
+- [Monochrome and colour cameras on one NXS Hub](https://aliensense.github.io/nxs-docs/guides/mono-camera/): A monochrome and a colour IMX900 camera NXS Pod on one NXS Hub on CAM0.
+- [Camera head without an NXS Pod](https://aliensense.github.io/nxs-docs/guides/bare-camera/): An IMX900 camera head behind its serializer on link A of an NXS Hub on CAM0, with no NXS Pod.
+- [A camera link in a GStreamer pipeline](https://aliensense.github.io/nxs-docs/guides/gstreamer-pipeline/): Two IMX900 camera NXS Pods on the NXS Hub on CAM1, their frames in GStreamer pipelines of your own.
+- [Custom click personality](https://aliensense.github.io/nxs-docs/guides/custom-sensor/): Your own click personality for an IAM-20680 Click, a six-axis IMU, on the NXS Pod at link A of `cam1`.
+- [Custom cam personality](https://aliensense.github.io/nxs-docs/guides/custom-camera/): Your own cam personality for the Sony IMX335 head, on a camera NXS Pod on link A of the NXS Hub on port `cam1`.
+- [NVIDIA Jetson deployment with an AI agent](https://aliensense.github.io/nxs-docs/guides/deploy-jetson-mcp/): `nxs mcp` on your Jetson offers the actions of `nxs` to an AI agent as tools, over the Model Context Protocol (MCP).
+- [Getting started with an AI agent](https://aliensense.github.io/nxs-docs/guides/unboxing-mcp/): Your NXS Pod and its FXOS8700 Click, set up from a chat with an AI agent that runs `nxs` on your host.
+- [Multi-sensor dashboard with an AI agent](https://aliensense.github.io/nxs-docs/guides/multi-sensor-dashboard-mcp/): Two frame-synced IMX900 camera NXS Pods, an IMU and a barometer on one NXS Hub, set up from a chat with an AI agent.
+- [Custom click personality with an AI agent](https://aliensense.github.io/nxs-docs/guides/custom-sensor-mcp/): From a chat, an AI agent writes a click personality for an IAM-20680 Click, uploads it to your NXS Pod and applies its declaration.
+- [Custom cam personality with an AI agent](https://aliensense.github.io/nxs-docs/guides/custom-camera-mcp/): Your own cam personality `my_cam` for the Sony IMX335 head, on a camera NXS Pod on link A of the NXS Hub on `cam1`.
 
 ## Specifications
 

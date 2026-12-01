@@ -5,45 +5,52 @@ sidebar:
 slug: v1.3.0/getting-started/install
 ---
 
-Requires Python ≥ 3.10. The base install covers I²C and serial; the
-`[cyphal]` extra adds pycyphal for Cyphal/serial and Cyphal/CAN. The
-Cyphal DSDL ships vendored in the wheel, so the install is
-self-contained.
+The host tool needs Python 3.10 or later. Its package on PyPI is `aliensense-nxs`, and the command it installs is `nxs`. The base install covers I2C, Cyphal/serial and Cyphal/CAN.
 
-With **uv** (native device access; the only option on macOS, where Docker
-cannot reach USB):
+## On a camera host
+
+On a Jetson, install the tool with `pipx`, then install the release's node packages and the camera kernel package:
 
 ```sh
-uv tool install 'nxs[cyphal]'      # omit [cyphal] for an I2C-only install
+sudo apt update && sudo apt install -y pipx
+pipx install --system-site-packages 'aliensense-nxs[cyphal]'
+nxs install
 ```
 
-With **pip**, from a release wheel:
-
-```sh
-python3 -m pip install 'nxs-<version>-py3-none-any.whl[cyphal]'
-```
-
-Verify:
+`pipx` puts the command in `~/.local/bin`. Log out and back in, then check the install:
 
 ```sh
 nxs --version
 ```
 
-## First contact
-
-With the unit powered and the host wired to it (see the hardware
-section for connectors), the first three commands are:
-
-```sh
-nxs probe
-nxs upload iam20680 --param sample_rate=250
-nxs stream
+```
+nxs 1.3.0 (v1.3.0-0-g427b0def3)
 ```
 
-`probe` confirms the device answers. `upload` compiles a shipped driver
-and loads it onto the VM. `stream` decodes live samples using the
-device's self-description — SI units, no per-sensor host code.
+The [Integration & Operation Manual](../../reference/nxs-integration-manual/) carries every step with its output in its Quick start chapter. Its Host platform setup chapter covers each host, a Modalix among them. With no network, `nxs install --from <directory>` installs from the release's unpacked offline bundle.
 
-Transport selection, addresses, and per-transport wiring are the
-Integration & Operation Manual's first chapter; the manual ships with
-the SDK release bundle.
+## On a development machine
+
+With `uv`, on macOS, Linux or Windows:
+
+```sh
+uv tool install 'aliensense-nxs[cyphal]'
+```
+
+The `cyphal` extra adds the serial port autodetect. Leave it out for an I2C-only install.
+
+## First contact
+
+With an NXS Pod powered and connected to the host, three commands make first contact:
+
+```sh
+nxs describe
+nxs run upload iam20680 --param sample_rate=250
+nxs run view
+```
+
+`describe` reads what the pod serves. `run upload` compiles a shipped personality and loads it into the pod. `run view` prints live samples in SI units, decoded from the pod's own description of its fields.
+
+With no node named, `run` addresses the pod that the transport flags reach. The default transport is I2C on a Linux host and Cyphal/serial on macOS or Windows. The flags `-t`, `-b` and `-p` choose the transport, the I2C bus and the port for one command.
+
+A camera rig is declared in one `suite.yaml` and brought up by `nxs compose`. The manual's Suite provisioning chapter covers it, and the [WireSolver guide](../../guides/wiresolver/) explains the model.

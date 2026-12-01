@@ -1,0 +1,189 @@
+---
+title: "Getting started with the NXS Pod"
+sidebar:
+  order: 6
+---
+
+One NXS Pod with an FXOS8700 Click, on an NXS Hub on your host's CAM1, the port `nxs` calls `cam1`. You end with the first samples in SI units, a declaration your host restores at every boot and the NXS Pod reachable by name. If your NXS Hub is on CAM0, read `cam0` wherever you see `cam1`.
+
+## You need
+
+- A host set up with its deployment guide, [NVIDIA Jetson](../deploy-jetson/) or [SiMa.ai Modalix](../deploy-modalix/).
+- The NXS box: the NXS Pod, a mikroBUS Shuttle with an FXOS8700 Click and a coax cable.
+- An NXS Hub, in its own box, with its power lead.
+
+## 1. Connect the hardware
+
+1. Push the Click onto the Shuttle until it sits flat.
+2. Push the Shuttle onto the NXS Pod's mikroBUS socket until it sits flat.
+3. Run the coax from the NXS Pod to link A of the NXS Hub.
+4. Plug the NXS Hub into CAM1.
+5. Connect the NXS Hub's power lead. The NXS Pod draws its power over the coax.
+
+The NXS Pod's green LED flashes once a second while the NXS Pod boots. Within a few seconds a second flash joins it, which means the personality in the NXS Pod's `CLICK` socket found the Click and is measuring. A fast blink, four times a second, means the sensor did not answer, almost always because the Click is not fully seated. Push it down, and the NXS Pod recovers by itself. A single flash that never turns into two means no personality runs. Upload the shipped one with `nxs run upload fxos8700`, and step 4's `nxs compose` saves it in the NXS Pod's store.
+
+## 2. Find the NXS Pod
+
+```sh
+nxs describe
+```
+
+```
+declaration: OUT OF TUNE (1 finding(s))
+  ! no declaration at /etc/aliensense/suite.yaml
+```
+
+No declaration stands yet, so `nxs describe` names that one finding and exits nonzero. It reads the declaration and sweeps no bus. Step 4's `nxs generate` reads what answers on the camera buses and writes the declaration. Make sure that you and `nxs` are looking at the same box:
+
+```sh
+nxs run identify
+```
+
+```
+Identify: status LED lit on i2c /dev/i2c-cam1@0x30 (10 s)
+```
+
+## 3. Read the sensor
+
+```sh
+nxs run view --count 5
+```
+
+```
+Streaming Fxos8700 — 7 fields, 13B/sample, every_nth=1 (ctrl-C to stop)
+
+                                         accel_x     accel_y     accel_z       mag_x       mag_y       mag_z        temp
+                                         (m/s^2)     (m/s^2)     (m/s^2)     (tesla)     (tesla)     (tesla)        (°C)
+[     - Hz] n= 6126 ts=...                0.1963    -0.03352       9.855    3.39e-05    -1.7e-05   -7.34e-05       21.12
+[ 200.0 Hz] n= 6127 ts=...                0.1915    -0.02394       9.864    3.32e-05   -1.74e-05   -7.44e-05       21.12
+…
+Stopped after 5 samples in 25ms (200.0 Hz avg)
+```
+
+These are your first samples, in metres per second squared, tesla and degrees Celsius. An NXS Pod from the box streams at the default 100 Hz, and this capture ran at 200 Hz.
+
+## 4. Declare and compose
+
+```sh
+nxs generate
+```
+
+```
+…
+B: link not locked, nothing behind it
+…
+wrote /etc/aliensense/suite.yaml (5 node(s)); next: nxs compose
+```
+
+Link B of your NXS Hub has nothing behind it. The last line names the declaration `nxs generate` wrote and counts the nodes it found. They are the host, the NXS Hub on `cam1`, the serializer of link A, your NXS Pod and its Click. The run then adds a sixth node, `ros2`, with the connection that feeds it your NXS Pod's samples. The run also writes what answered to `/etc/aliensense/hardware.yaml`, with no line of its own.
+
+If the run ends `nothing found; nothing written`, check the NXS Hub's power lead, the coax at both ends and the NXS Pod's LED. If it prints `no camera bus is booted`, your host has not rebooted since its deployment guide's `nxs compose`. Run `nxs compose`, and reboot when it prints `host: reboot needed`. The deployment guide gave `/etc/aliensense` to the `i2c` group, so you edit its files without `sudo`. Print the declaration:
+
+```sh
+cat /etc/aliensense/suite.yaml
+```
+
+```
+nxs: '1.3'
+nodes:
+  host:
+    type: jetson
+  nxs-hub-cam1:
+    type: maxim,max96792a
+  ser-cam1-a:
+    type: maxim,max96793
+  nxs-pod-cam1-a:
+    type: nxs-pod
+    parameters:
+      alias: 0x32
+      door: 0x33
+  click-nxs-pod-cam1-a:
+    type: fxos8700
+  ros2:
+    type: ros2
+connections:
+  nxs-hub-cam1.csi:
+  - host.cam1
+  ser-cam1-a.gmsl:
+  - nxs-hub-cam1.gmsl.A
+  nxs-pod-cam1-a.ser:
+  - ser-cam1-a.csi
+  click-nxs-pod-cam1-a.mikrobus:
+  - nxs-pod-cam1-a.mikrobus
+  nxs-pod-cam1-a.samples:
+  - ros2.records
+```
+
+On a Modalix the host node's `type` reads `modalix`. The first key, `nxs`, names the release the file is written for. The `ros2` node publishes what the file draws into it. The last connection feeds your NXS Pod's samples into it, so `nxsd` publishes them on ROS 2 topics. A topic the file does not draw is not published.
+
+On a Jetson, the rig profile `/opt/aliensense/profiles/pod-with-click.yaml` declares this rig with the NXS Hub's `csi_lanes` at 2. A second Jetson can copy that profile in place of `nxs generate`. Apply the file. `nxs compose` records it as a generation and hands that to `nxsd`. It asks for your password once per root step:
+
+```sh
+nxs compose
+```
+
+```
+…
+cam1: up, generation 1
+```
+
+The last line means the port `cam1` runs the generation `nxs compose` recorded from your file, your NXS Pod with it. No camera is declared, so you do not need to reboot. Check the file against the hardware:
+
+```sh
+nxs describe
+```
+
+```
+declaration: IN TUNE
+…
+```
+
+`IN TUNE` means every value in the file is one your hardware offers, and your NXS Pod runs its declared personality. Your NXS Pod answers by name too, `nxs-pod-cam1-a`, as the next step shows. Its sample queue has one consumer, and `nxsd`'s sample bridge reads it for the ROS 2 topics. Run `nxs run view` only where no sample bridge of that NXS Pod runs.
+
+## 5. Set a parameter
+
+```sh
+nxs describe nxs-pod-cam1-a
+```
+
+```
+nxs-pod-cam1-a: aliensense,nxs: NXS Pod
+…
+  parameters: the NXS Pod's own, read from a live NXS Pod
+…
+```
+
+While `nxsd` runs, the NXS Pod's node lists its ports, pins and programs. Its `parameters` line says the NXS Pod serves its own values live. The Click's node lists the values its personality offers. `nxs describe click-nxs-pod-cam1-a` prints `parameter accel_fs: 2, 4, 8 g, default 4 (run)` among its lines. The accelerometer range, `accel_fs`, accepts 2, 4 or 8 g. Set it to 8 g:
+
+```sh
+nxs nxs-pod-cam1-a set accel_fs=8
+```
+
+```
+accel_fs: 4 → 8
+note: NXS Pod 'nxs-pod-cam1-a' is suite-managed — this change reverts on `nxs compose`; keep it with `nxs generate --freeze`
+```
+
+The note means the next `nxs compose` puts the declared value back. `set` and `compose` both refuse a value outside the list and print the list. A `set` lasts until the NXS Pod reboots. To keep it, give the Click's node in `/etc/aliensense/suite.yaml` a `parameters` entry:
+
+```yaml
+  click-nxs-pod-cam1-a:
+    type: fxos8700
+    parameters:
+      accel_fs: 8
+```
+
+`nxs generate --freeze` writes the NXS Pod's running values into the file without an editor. Apply the file, then check it against your hardware:
+
+```sh
+nxs compose
+nxs describe
+```
+
+`compose` saves the personality with 8 g in the NXS Pod's store, so the NXS Pod boots with it, and `describe` reads `declaration: IN TUNE`. When the file and the NXS Pod differ, `nxs describe` reports the drift and the next `nxs compose` repairs it.
+
+## Next steps
+
+- Bring up two cameras and two sensors on one NXS Hub in one dashboard: [Multi-sensor dashboard on ROS 2](../multi-sensor-dashboard/).
+- Write a click personality from a datasheet: [Custom click personality](../custom-sensor/).
+- Run the same steps from a chat with an AI agent: [Getting started with an AI agent](../unboxing-mcp/).
