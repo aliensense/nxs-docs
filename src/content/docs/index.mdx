@@ -4,7 +4,7 @@ description: Documentation for the Aliensense NXS sensor platform.
 template: splash
 hero:
   title: Any sensor.<br>SI units on the wire.
-  tagline: NXS runs the sensor driver on the module and hands the host decoded, self-described measurements over GMSL coax or CAN-FD. These pages cover the hardware, the host tool, the guides and the released interface documents, published with every firmware release.
+  tagline: An NXS Pod runs the sensor's personality and hands the host decoded, self-described measurements over GMSL coax or CAN-FD. These pages cover the hardware, the host tool, the guides and the released interface documents, published with every firmware release.
   actions:
     - text: Start here
       link: getting-started/overview/
@@ -23,26 +23,26 @@ import { CardGrid, LinkCard } from '@astrojs/starlight/components';
 	<section class="path-card">
 		<span class="path-tag">01 · Start</span>
 		<h2>Three commands to first contact</h2>
-		<p>Install the host tool, wire a unit and confirm it answers with <code>nxs probe</code>, then upload a patch and stream SI samples. One wheel covers every transport.</p>
+		<p>Install the host tool, wire an NXS Pod and read what it serves with <code>nxs describe</code>, then upload a personality and view SI samples. One wheel covers every transport.</p>
 		<a class="path-go" href="getting-started/install/">Install the host tool <span>→</span></a>
 	</section>
 	<section class="path-card">
 		<span class="path-tag">02 · Guides</span>
-		<h2>The first hour with the hardware</h2>
-		<p>From a fresh Jetson to a dual camera in seven chapters, one path each. Every step gives the command, the output it prints and what the output means.</p>
+		<h2>The model behind every rig</h2>
+		<p>WireSolver: a rig declared in one file, its connections solved from the laws of its blocks, and the same declaration carried between hosts.</p>
 		<a class="path-go" href="guides/">Open the guides <span>→</span></a>
 	</section>
 	<section class="path-card">
 		<span class="path-tag">03 · Reference</span>
 		<h2>The released document set</h2>
-		<p>Device reference, host interface, integration manual and patch authoring: the documents locked to the firmware that ships, mirrored here at each release.</p>
+		<p>Device reference, host interface, integration manual and the personality references: the documents locked to the firmware that ships, mirrored here at each release.</p>
 		<a class="path-go" href="reference/">Browse the reference <span>→</span></a>
 	</section>
 </div>
 
 <section class="base">
 	<div class="section-label"><span>01 / The hardware</span><span>Two modules</span></div>
-	<p>The NXS module carries the sensor and the driver. The NXS Hub brings two GMSL camera links into a host over MIPI CSI-2.</p>
+	<p>The NXS Pod carries the sensor and its personality. The NXS Hub brings two GMSL camera links into a host over MIPI CSI-2.</p>
 	<div class="feature-grid">
 		<article class="feature">
 			<h3>Aliensense NXS</h3>
@@ -52,7 +52,7 @@ import { CardGrid, LinkCard } from '@astrojs/starlight/components';
 ![Aliensense NXS, board top and bottom](../../assets/hardware/axon-v2.3-pcb-top-bottom.jpg)
 
 			</div>
-			<p class="feature-description">Connects mikroBUS Click sensors and MIPI cameras to a host over GMSL coax or CAN-FD. Patches are uploaded at run time and measurements arrive in SI units, self-described on the wire.</p>
+			<p class="feature-description">Connects mikroBUS Click sensors and MIPI cameras to a host over GMSL coax or CAN-FD. A personality is uploaded at run time, and measurements arrive in SI units, self-described on the wire.</p>
 			<p class="feature-links"><a href="hardware/product-description/">Product description →</a><a href="hardware/datasheet/">Datasheet →</a></p>
 		</article>
 		<article class="feature">
@@ -73,12 +73,12 @@ import { CardGrid, LinkCard } from '@astrojs/starlight/components';
 	<div class="section-label"><span>02 / The documentation set</span><span>Five sections</span></div>
 	<CardGrid>
 		<LinkCard title="Getting started" href="getting-started/overview/">
-			Install the host tool, probe the unit, upload a patch, stream SI
-			samples.
+			Install the host tool, describe an NXS Pod, upload a personality,
+			view SI samples.
 		</LinkCard>
 		<LinkCard title="Guides" href="guides/">
-			From a fresh Jetson to a dual camera: seven chapters, one path
-			each, every command with the output it prints.
+			WireSolver, the model every rig runs on: a declared rig, solved
+			connections, one declaration for every host.
 		</LinkCard>
 		<LinkCard title="NXS datasheet" href="hardware/datasheet/">
 			Connectors, pinout, electrical ratings, and mechanical drawings.
