@@ -20,7 +20,7 @@ Working with NXS takes three pieces:
 ## Typical workflow
 
 1. Install the host tool: the package `aliensense-nxs`, then `nxs install`.
-2. Connect the pod to the host.
+2. Connect the pod to the host, with every power supply out while you handle a cable ([NXS Hub datasheet, §5.1](../../hub/datasheet/#51-power-sequencing)).
 3. Read what the pod serves: `nxs describe`.
 4. Upload a personality for the sensor: `nxs run upload iam20680 --param sample_rate=250`.
 5. View decoded samples with `nxs run view`, or take them over Cyphal or as ROS 2 topics.

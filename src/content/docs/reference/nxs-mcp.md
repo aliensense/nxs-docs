@@ -221,6 +221,8 @@ With `dry_run` left `true`, the freeze prints what it would write and writes not
 
 ### 4.4 Recover a link
 
+Handle a coax, a flat cable or a camera head only with both power supplies out, the NXS Hub's first and then the host's ([NXS Hub datasheet, §5.1](../../hub/datasheet/#51-power-sequencing)). What follows describes a cable that fails or comes loose.
+
 After a pulled cable or a head holding stale state a link does not lock. `up` runs once and brings the port up degraded, with that link down. `nxsd` runs the link's recovery when the link falls. A second fall inside 60 s with no other link up makes the NXS Hub's `reset` due. Check the cabling and call `up` again.
 
 `run` with `node: cam1`, `program: recover` and `args: ["A"]` runs link A's recovery by hand. `run` with `program: reset` power-dips every head on the port and resets the NXS Hub, so a stream on the sibling link stops.
@@ -272,6 +274,8 @@ A declared NXS Hub that does not answer is a finding in step 4: `cam1: the NXS H
 - **Time.** `up` takes seconds to a minute. The server applies a timeout per tool and reports it as a refusal.
 
 ## 6. Troubleshooting
+
+Where a row says to check a coax, a cable or a camera head, take out both power supplies before you touch it, the NXS Hub's first and then the host's ([NXS Hub datasheet, §5.1](../../hub/datasheet/#51-power-sequencing)).
 
 | Symptom | Cause | Action |
 |---|---|---|
