@@ -84,7 +84,7 @@ Take out both power supplies, the NXS Hub's first and then your host's, before y
 :::
 
 1. If the rig runs, park it with `nxs cam0 off`.
-2. Pull the Hub's power lead.
+2. Pull the power lead of every Hub on your host.
 3. Shut your host down with `sudo poweroff`, then take out its power supply.
 4. Seat each Click on its pod's socket. The IAM20680 goes on the pod for link A, the MS5611 on the pod for link B.
 5. Run a coax from each pod to its link of the Hub, A and B.

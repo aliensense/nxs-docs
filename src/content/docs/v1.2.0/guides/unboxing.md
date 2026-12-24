@@ -79,7 +79,7 @@ Take out both power supplies, the NXS Hub's first and then your host's, before y
 :::
 
 1. If the rig runs, park it with `nxs cam0 off`.
-2. Pull the Hub's power lead.
+2. Pull the power lead of every Hub on your host.
 3. Shut your host down with `sudo poweroff`, then take out its power supply.
 4. Push the Click onto the Shuttle until it sits flat.
 5. Push the Shuttle onto the unit's mikroBUS socket until it sits flat.
