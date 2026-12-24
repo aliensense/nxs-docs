@@ -23,7 +23,7 @@ Take out every power supply, the two NXS Hubs' first and then your host's, befor
 :::
 
 1. If the rig runs, park it with `nxs down`.
-2. Pull both NXS Hubs' power leads.
+2. Pull the power lead of every NXS Hub on your host.
 3. Shut your host down with `sudo poweroff`, then take out its power supply.
 4. Seat the Click on the first NXS Pod's socket.
 5. Connect the Click's NXS Pod to link A of the first NXS Hub and another NXS Pod to link B.
