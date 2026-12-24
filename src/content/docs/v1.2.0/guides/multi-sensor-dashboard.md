@@ -79,10 +79,16 @@ have: "What you have" {
 
 Each pod carries one Click and connects to one link of the Hub.
 
-1. Seat each Click on its pod's socket. The IAM20680 goes on the pod for link A, the MS5611 on the pod for link B.
-2. Run a coax from each pod to its link of the Hub, A and B.
-3. Plug the Hub into CAM0.
-4. Connect the Hub's power lead. The pods draw their power over the coax.
+:::caution[Make every connection cold]
+Take out both power supplies, your host's and the NXS Hub's, before you touch the flat cable or a coax. A supply that is plugged in but switched off still counts as connected, and it can destroy your host's camera inputs. Use a same-side flat cable (Type A) only, since an opposite-side one short-circuits your host. Power up the host first and the NXS Hub last, and power down the other way round ([NXS Hub datasheet, §5.1](../../hub/datasheet/#51-power-sequencing)).
+:::
+
+1. Shut your host down and take out its power supply.
+2. Seat each Click on its pod's socket. The IAM20680 goes on the pod for link A, the MS5611 on the pod for link B.
+3. Run a coax from each pod to its link of the Hub, A and B.
+4. Plug the Hub into CAM0.
+5. Connect your host's power supply and wait until the host has started.
+6. Connect the Hub's power lead. The pods draw their power over the coax.
 
 `nxs` calls each camera connector of your Jetson a port, and the Hub on CAM0 sits on port `cam0`. If your Hub is on CAM1, read `cam1` wherever you see `cam0`. Nothing else changes.
 

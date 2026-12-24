@@ -19,10 +19,16 @@ Two IMX900 cameras, an IMU and a barometer on one NXS Hub, both cameras locked t
 
 ## 1. Connect the hardware
 
-1. Seat the IAM20680 Click on link A's NXS Pod and the MS5611 Click on link B's.
-2. Run a coax from each NXS Pod to its link of the NXS Hub, A and B.
-3. Plug the NXS Hub into CAM1.
-4. Connect the NXS Hub's power lead. The NXS Pods draw their power over the coax.
+:::caution[Make every connection cold]
+Take out both power supplies, your host's and the NXS Hub's, before you touch the flat cable or a coax. A supply that is plugged in but switched off still counts as connected, and it can destroy your host's camera inputs. Use a same-side flat cable (Type A) only, since an opposite-side one short-circuits your host. Power up the host first and the NXS Hub last, and power down the other way round ([NXS Hub datasheet, §5.1](../../hub/datasheet/#51-power-sequencing)).
+:::
+
+1. Shut your host down and take out its power supply.
+2. Seat the IAM20680 Click on link A's NXS Pod and the MS5611 Click on link B's.
+3. Run a coax from each NXS Pod to its link of the NXS Hub, A and B.
+4. Plug the NXS Hub into CAM1.
+5. Connect your host's power supply and wait until the host has started.
+6. Connect the NXS Hub's power lead. The NXS Pods draw their power over the coax.
 
 `nxs` calls a camera connector a port, so the NXS Hub sits on `cam1`. With the NXS Hub on CAM0, write `cam0` for `cam1` everywhere in the declaration and in every command.
 
