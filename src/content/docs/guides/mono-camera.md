@@ -17,14 +17,16 @@ A monochrome and a colour IMX900 camera NXS Pod on one NXS Hub on CAM0. You end 
 ## 1. Connect the hardware
 
 :::caution[Make every connection cold]
-Take out both power supplies, your host's and the NXS Hub's, before you touch the flat cable or a coax. A supply that is plugged in but switched off still counts as connected, and it can destroy your host's camera inputs. Use a same-side flat cable (Type A) only, since an opposite-side one short-circuits your host. Power up the host first and the NXS Hub last, and power down the other way round ([NXS Hub datasheet, §5.1](../../hub/datasheet/#51-power-sequencing)).
+Take out both power supplies, the NXS Hub's first and then your host's, before you touch the flat cable or a coax. A supply that is plugged in but switched off still counts as connected, and it can destroy your host's camera inputs. Use a same-side flat cable (Type A) only, since an opposite-side one short-circuits your host. Power up the host first and the NXS Hub last, and power down the other way round ([NXS Hub datasheet, §5.1](../../hub/datasheet/#51-power-sequencing)).
 :::
 
-1. Shut your host down and take out its power supply.
-2. Connect the monochrome NXS Pod to link A of the NXS Hub, and the colour NXS Pod to link B.
-3. Plug the NXS Hub into CAM0.
-4. Connect your host's power supply and wait until the host has started.
-5. Connect the NXS Hub's power lead. The NXS Pods draw their power over the coax.
+1. If the rig runs, park it with `nxs down`.
+2. Pull the NXS Hub's power lead.
+3. Shut your host down with `sudo poweroff`, then take out its power supply.
+4. Connect the monochrome NXS Pod to link A of the NXS Hub, and the colour NXS Pod to link B.
+5. Plug the NXS Hub into CAM0.
+6. Connect your host's power supply and wait until the host has started.
+7. Connect the NXS Hub's power lead. The NXS Pods draw their power over the coax.
 
 ## 2. Declare the rig
 
