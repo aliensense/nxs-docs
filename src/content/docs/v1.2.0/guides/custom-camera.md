@@ -64,7 +64,7 @@ have: "What you have" {
 ## What you need
 
 * **Hardware**: your Jetson and the NXS Hub, set up as in [Getting started with the NXS unit](../unboxing/). The Hub is the GMSL deserializer board on your Jetson's camera connector. It carries two coax links, A and B. nxs calls that connector a port, here `cam0`.
-* **Camera pod**: your sensor on a camera pod, connected to link A in place of the sensor unit. A camera pod is an NXS unit with the camera head it carries and its serializer. The NXS unit is a small sensor computer, and it runs the personality's Python class to program the sensor.
+* **Camera pod**: your sensor on a camera pod, connected to link A in place of the sensor unit. Take out both power supplies before you change the coax, as the [NXS Hub datasheet, §5.1](../../hub/datasheet/#51-power-sequencing) says. A camera pod is an NXS unit with the camera head it carries and its serializer. The NXS unit is a small sensor computer, and it runs the personality's Python class to program the sensor.
 * **Declaration**: the pod declared as the unit `unit-cam0-a` in `suite.yaml`, with no camera node on it yet. `suite.yaml` is your declaration, the file that names each part of your rig as a node. It names the personality each unit runs and the settings it runs with.
 * **Sensor files**: the sensor's datasheet and the vendor's setting file. The setting file is the register sequence that programs each mode. It comes as a kernel driver's mode tables or as an application note's setting list.
 * **Workstation**: a computer with Claude Code, git, and Python 3.10 or newer.
