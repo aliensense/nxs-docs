@@ -1435,6 +1435,8 @@ For the same rig on another robot, install the tool, the kernel package and the 
 
 ## 6. Troubleshooting
 
+Where a row says to check a coax, a cable or a camera head, take out both power supplies before you touch it, the NXS Hub's first and then the host's ([NXS Hub datasheet, §5.1](../../hub/datasheet/#51-power-sequencing)).
+
 | Symptom | Likely cause | Action |
 |---|---|---|
 | `probe` times out (serial) | wrong port or baud | the port from §3.1. The link is 460800 8N1 |

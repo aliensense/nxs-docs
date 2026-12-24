@@ -86,7 +86,7 @@ wrote /etc/aliensense/suite.yaml (5 node(s)); next: nxs compose
 
 Link B of your NXS Hub has nothing behind it. The last line names the declaration `nxs generate` wrote and counts the nodes it found. They are the host, the NXS Hub on `cam1`, the serializer of link A, your NXS Pod and its Click. The run then adds a sixth node, `ros2`, with the connection that feeds it your NXS Pod's samples. The run also writes what answered to `/etc/aliensense/hardware.yaml`, with no line of its own.
 
-If the run ends `nothing found; nothing written`, check the NXS Hub's power lead, the coax at both ends and the NXS Pod's LED. If it prints `no camera bus is booted`, your host has not rebooted since its deployment guide's `nxs compose`. Run `nxs compose`, and reboot when it prints `host: reboot needed`. The deployment guide gave `/etc/aliensense` to the `i2c` group, so you edit its files without `sudo`. Print the declaration:
+If the run ends `nothing found; nothing written`, check the NXS Hub's power lead and the NXS Pod's LED. To reseat the coax, take out both power supplies first, as step 1 says. If it prints `no camera bus is booted`, your host has not rebooted since its deployment guide's `nxs compose`. Run `nxs compose`, and reboot when it prints `host: reboot needed`. The deployment guide gave `/etc/aliensense` to the `i2c` group, so you edit its files without `sudo`. Print the declaration:
 
 ```sh
 cat /etc/aliensense/suite.yaml

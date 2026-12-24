@@ -148,9 +148,11 @@ connections:
 The node `nxs-pod-cam0-b` and its connection `nxs-pod-cam0-b.ser` leave the declaration. The camera's door answers at link B's camera alias, `0x35`, as the NXS Pod's camera door did. `nxs up` commits the stream off, the mode, the rate and the stream on at that door. The host uploads the NXS Camera nothing, and the NXS Hub's laws judge it as any camera.
 
 1. Install the NXS Camera's cam personality with `nxs install ./<name>`.
-2. Connect the NXS Camera to link B of the NXS Hub on CAM0.
-3. Write the lines into `/etc/aliensense/suite.yaml`.
-4. Run `nxs compose`.
+2. Pull the NXS Hubs' power leads, shut your host down with `sudo poweroff`, and take out its power supply ([NXS Hub datasheet, §5.1](../../hub/datasheet/#51-power-sequencing)).
+3. Connect the NXS Camera to link B of the NXS Hub on CAM0.
+4. Power your host, and the NXS Hubs once it has started.
+5. Write the lines into `/etc/aliensense/suite.yaml`.
+6. Run `nxs compose`.
 
 [Custom cam personality](../custom-camera/) shows how a cam personality is written and installed.
 

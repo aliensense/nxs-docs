@@ -2072,6 +2072,8 @@ The start of frame is the capture hardware's own stamp of the frame's first pack
 
 ### 5.11 Camera ports: declare, compose
 
+Handle a coax, a flat cable or a camera head only with both power supplies out, the NXS Hub's first and then the host's ([NXS Hub datasheet, §5.1](../../hub/datasheet/#51-power-sequencing)). Where this section tells what a pulled or plugged cable does, it describes a cable that fails or comes loose.
+
 The model follows NixOS: you declare, the tool realizes, nothing is configured by hand. `suite.yaml` is the declaration (`configuration.nix`). `nxs generate` writes a report of what answered and seeds a first declaration (`nixos-generate-config`). `nxs compose` realizes the declaration idempotently and prints what it changed (`nixos-rebuild switch`, and `--dry-run` is `dry-activate`). The assets' images are derivations the NXS Pod and the executor on the host run with parameters. A saved declaration reproduces the rig on another host with the same wheel and assets.
 
 No action writes the declaration behind your back: `run upload`, `set` and `up` never touch it. You edit it, or `nxs generate --freeze` writes the running values into it.
@@ -2435,6 +2437,8 @@ For the same rig on another robot, install the tool, run `nxs install` and copy 
 
 #### A link down
 
+Handle a coax, a flat cable or a camera head only with both power supplies out, the NXS Hub's first and then the host's ([NXS Hub datasheet, §5.1](../../hub/datasheet/#51-power-sequencing)). What follows describes a cable that fails or comes loose.
+
 A port comes up with the links that lock. A link whose serializer does not lock is marked down, and the port comes up without it. `up`, `compose` and `nxsd` print one line for the link and end 0. The line names the failed step's fact, a bare errno in words. `up` and `compose` follow it with the check of the link's cable and head:
 
 ```
@@ -2643,6 +2647,8 @@ devices:
 ```
 
 ## 6. Troubleshooting
+
+Where a row says to check a coax, a cable or a camera head, take out both power supplies before you touch it, the NXS Hub's first and then the host's ([NXS Hub datasheet, §5.1](../../hub/datasheet/#51-power-sequencing)).
 
 | Symptom | Likely cause | Action |
 |---|---|---|

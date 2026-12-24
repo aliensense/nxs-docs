@@ -226,6 +226,8 @@ Change values on the hardware, verify, then write what works into the declaratio
 
 ### 4.4 Recover a link
 
+Handle a coax, a flat cable or a camera head only with both power supplies out, the NXS Hub's first and then the host's ([NXS Hub datasheet, §5.1](../../hub/datasheet/#51-power-sequencing)). What follows describes a cable that fails or comes loose.
+
 After a pulled cable or a head holding stale state the video does not lock. `on` recovers once by itself: it power-dips the heads on that port, resets and retrains them, then follows video lock again. A running stream on the sibling link stops. When `on` still ends with `video did not lock`, check the cabling and call `on` again.
 
 ### 4.5 A new sensor
@@ -270,6 +272,8 @@ A declared hub that does not answer is a finding in step 4: `cam1: the hub does 
 * **Time.** `on` takes seconds to a minute (training). `capture` with 1700 frames takes about a minute. `on` with a recovery takes up to several minutes. The server applies a timeout per tool and reports it as a refusal.
 
 ## 6. Troubleshooting
+
+Where a row says to check a coax, a cable or a camera head, take out both power supplies before you touch it, the NXS Hub's first and then the host's ([NXS Hub datasheet, §5.1](../../hub/datasheet/#51-power-sequencing)).
 
 | Symptom | Cause | Action |
 |---|---|---|

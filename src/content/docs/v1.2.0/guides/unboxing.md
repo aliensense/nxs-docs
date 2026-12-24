@@ -122,7 +122,7 @@ Identify: status LED strobing on i2c /dev/i2c-cam0@0x30 (~10 s)
 The unit's LED strobes fast for ten seconds and then returns to its heartbeat. With several units on a bench, this is how you tell them apart.
 
 :::note[Nothing answered?]
-If you see `no hubs, units, or sensors answered`, check the Hub's power lead and the coax at both ends. Also check that the LED on the unit is flashing. If you see `no camera bus is booted`, your Jetson has not rebooted since the deployment guide's `nxs switch`: run `nxs switch`, and reboot when it prints `REBOOT NEEDED`.
+If you see `no hubs, units, or sensors answered`, check the Hub's power lead, and that the LED on the unit is flashing. To reseat the coax, take out both power supplies first, as step 1 says. If you see `no camera bus is booted`, your Jetson has not rebooted since the deployment guide's `nxs switch`: run `nxs switch`, and reboot when it prints `REBOOT NEEDED`.
 :::
 
 ## 3. Read the sensor
