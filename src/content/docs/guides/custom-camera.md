@@ -9,7 +9,7 @@ Your own cam personality for the Sony IMX335 head, on a camera NXS Pod on link A
 ## You need
 
 - Your Jetson and the NXS Hub, set up as in [Getting started with the NXS Pod](../unboxing/).
-- The IMX335 head on a camera NXS Pod, connected to link A in place of the sensor NXS Pod.
+- The IMX335 head on a camera NXS Pod, connected to link A in place of the sensor NXS Pod. Take out both power supplies before you change the coax, as the [NXS Hub datasheet, §5.1](../../hub/datasheet/#51-power-sequencing) says.
 - The vendor's setting source, the FRAMOS driver `fr_imx335.c` with its mode tables `fr_imx335_mode_tbls.h`. They are in the `framosimaging/framos-jetson-drivers` repository at tag `l4t-r36.4.4`.
 - The IMX335 datasheet, if you hold one. Without it, the skill reads the driver for both inputs. The skill never invents a register value, so it stops without the setting source.
 - A workstation with Claude Code, git and Python 3.10 or newer with its `venv` module, the package `python3-venv` on Ubuntu.
