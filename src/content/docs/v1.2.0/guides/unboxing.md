@@ -75,16 +75,18 @@ The Hub is the GMSL deserializer board. It plugs into one of your host's camera 
 Put the Click on the unit, then connect the unit to your host through the Hub:
 
 :::caution[Make every connection cold]
-Take out both power supplies, your host's and the NXS Hub's, before you touch the flat cable or a coax. A supply that is plugged in but switched off still counts as connected, and it can destroy your host's camera inputs. Use a same-side flat cable (Type A) only, since an opposite-side one short-circuits your host. Power up the host first and the NXS Hub last, and power down the other way round ([NXS Hub datasheet, §5.1](../../hub/datasheet/#51-power-sequencing)).
+Take out both power supplies, the NXS Hub's first and then your host's, before you touch the flat cable or a coax. A supply that is plugged in but switched off still counts as connected, and it can destroy your host's camera inputs. Use a same-side flat cable (Type A) only, since an opposite-side one short-circuits your host. Power up the host first and the NXS Hub last, and power down the other way round ([NXS Hub datasheet, §5.1](../../hub/datasheet/#51-power-sequencing)).
 :::
 
-1. Shut your host down and take out its power supply.
-2. Push the Click onto the Shuttle until it sits flat.
-3. Push the Shuttle onto the unit's mikroBUS socket until it sits flat.
-4. Run the coax from the unit to link A of the Hub.
-5. Plug the Hub into CAM0.
-6. Connect your host's power supply and wait until the host has started.
-7. Connect the Hub's power lead. The unit draws its power over the coax.
+1. If the rig runs, park it with `nxs cam0 off`.
+2. Pull the Hub's power lead.
+3. Shut your host down with `sudo poweroff`, then take out its power supply.
+4. Push the Click onto the Shuttle until it sits flat.
+5. Push the Shuttle onto the unit's mikroBUS socket until it sits flat.
+6. Run the coax from the unit to link A of the Hub.
+7. Plug the Hub into CAM0.
+8. Connect your host's power supply and wait until the host has started.
+9. Connect the Hub's power lead. The unit draws its power over the coax.
 
 The unit has one green LED, and it tells you what the unit is doing before your host can. While the unit boots, the LED flashes once a second. Within a few seconds the flash turns into a heartbeat, a short pulse followed by a longer one. The heartbeat means that the personality in slot 0 found the Click and is measuring.
 

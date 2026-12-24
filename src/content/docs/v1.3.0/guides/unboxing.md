@@ -16,16 +16,18 @@ One NXS Pod with an FXOS8700 Click, on an NXS Hub on your host's CAM1, the port 
 ## 1. Connect the hardware
 
 :::caution[Make every connection cold]
-Take out both power supplies, your host's and the NXS Hub's, before you touch the flat cable or a coax. A supply that is plugged in but switched off still counts as connected, and it can destroy your host's camera inputs. Use a same-side flat cable (Type A) only, since an opposite-side one short-circuits your host. Power up the host first and the NXS Hub last, and power down the other way round ([NXS Hub datasheet, §5.1](../../hub/datasheet/#51-power-sequencing)).
+Take out both power supplies, the NXS Hub's first and then your host's, before you touch the flat cable or a coax. A supply that is plugged in but switched off still counts as connected, and it can destroy your host's camera inputs. Use a same-side flat cable (Type A) only, since an opposite-side one short-circuits your host. Power up the host first and the NXS Hub last, and power down the other way round ([NXS Hub datasheet, §5.1](../../hub/datasheet/#51-power-sequencing)).
 :::
 
-1. Shut your host down and take out its power supply.
-2. Push the Click onto the Shuttle until it sits flat.
-3. Push the Shuttle onto the NXS Pod's mikroBUS socket until it sits flat.
-4. Run the coax from the NXS Pod to link A of the NXS Hub.
-5. Plug the NXS Hub into CAM1.
-6. Connect your host's power supply and wait until the host has started.
-7. Connect the NXS Hub's power lead. The NXS Pod draws its power over the coax.
+1. If the rig runs, park it with `nxs down`.
+2. Pull the NXS Hub's power lead.
+3. Shut your host down with `sudo poweroff`, then take out its power supply.
+4. Push the Click onto the Shuttle until it sits flat.
+5. Push the Shuttle onto the NXS Pod's mikroBUS socket until it sits flat.
+6. Run the coax from the NXS Pod to link A of the NXS Hub.
+7. Plug the NXS Hub into CAM1.
+8. Connect your host's power supply and wait until the host has started.
+9. Connect the NXS Hub's power lead. The NXS Pod draws its power over the coax.
 
 The NXS Pod's green LED flashes once a second while the NXS Pod boots. Within a few seconds a second flash joins it, which means the personality in the NXS Pod's `CLICK` socket found the Click and is measuring. A fast blink, four times a second, means the sensor did not answer, almost always because the Click is not fully seated. Push it down, and the NXS Pod recovers by itself. A single flash that never turns into two means no personality runs. Upload the shipped one with `nxs run upload fxos8700`, and step 4's `nxs compose` saves it in the NXS Pod's store.
 

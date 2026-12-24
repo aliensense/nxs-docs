@@ -80,15 +80,17 @@ have: "What you have" {
 Each pod carries one Click and connects to one link of the Hub.
 
 :::caution[Make every connection cold]
-Take out both power supplies, your host's and the NXS Hub's, before you touch the flat cable or a coax. A supply that is plugged in but switched off still counts as connected, and it can destroy your host's camera inputs. Use a same-side flat cable (Type A) only, since an opposite-side one short-circuits your host. Power up the host first and the NXS Hub last, and power down the other way round ([NXS Hub datasheet, §5.1](../../hub/datasheet/#51-power-sequencing)).
+Take out both power supplies, the NXS Hub's first and then your host's, before you touch the flat cable or a coax. A supply that is plugged in but switched off still counts as connected, and it can destroy your host's camera inputs. Use a same-side flat cable (Type A) only, since an opposite-side one short-circuits your host. Power up the host first and the NXS Hub last, and power down the other way round ([NXS Hub datasheet, §5.1](../../hub/datasheet/#51-power-sequencing)).
 :::
 
-1. Shut your host down and take out its power supply.
-2. Seat each Click on its pod's socket. The IAM20680 goes on the pod for link A, the MS5611 on the pod for link B.
-3. Run a coax from each pod to its link of the Hub, A and B.
-4. Plug the Hub into CAM0.
-5. Connect your host's power supply and wait until the host has started.
-6. Connect the Hub's power lead. The pods draw their power over the coax.
+1. If the rig runs, park it with `nxs cam0 off`.
+2. Pull the Hub's power lead.
+3. Shut your host down with `sudo poweroff`, then take out its power supply.
+4. Seat each Click on its pod's socket. The IAM20680 goes on the pod for link A, the MS5611 on the pod for link B.
+5. Run a coax from each pod to its link of the Hub, A and B.
+6. Plug the Hub into CAM0.
+7. Connect your host's power supply and wait until the host has started.
+8. Connect the Hub's power lead. The pods draw their power over the coax.
 
 `nxs` calls each camera connector of your Jetson a port, and the Hub on CAM0 sits on port `cam0`. If your Hub is on CAM1, read `cam1` wherever you see `cam0`. Nothing else changes.
 
