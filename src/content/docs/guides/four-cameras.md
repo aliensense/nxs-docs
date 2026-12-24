@@ -17,12 +17,18 @@ Four IMX900 camera NXS Pods on two NXS Hubs, one NXS Hub on each camera connecto
 
 ## 1. Connect the hardware
 
-1. Seat the Click on the first NXS Pod's socket.
-2. Connect the Click's NXS Pod to link A of the first NXS Hub and another NXS Pod to link B.
-3. Plug that NXS Hub into CAM0.
-4. Connect the other two NXS Pods to the second NXS Hub.
-5. Plug it into CAM1.
-6. Connect both power leads. The NXS Pods draw their power over the coax.
+:::caution[Make every connection cold]
+Take out every power supply, your host's and the two NXS Hubs', before you touch the flat cable or a coax. A supply that is plugged in but switched off still counts as connected, and it can destroy your host's camera inputs. Use a same-side flat cable (Type A) only, since an opposite-side one short-circuits your host. Power up the host first and the NXS Hub last, and power down the other way round ([NXS Hub datasheet, §5.1](../../hub/datasheet/#51-power-sequencing)).
+:::
+
+1. Shut your host down and take out its power supply.
+2. Seat the Click on the first NXS Pod's socket.
+3. Connect the Click's NXS Pod to link A of the first NXS Hub and another NXS Pod to link B.
+4. Plug that NXS Hub into CAM0.
+5. Connect the other two NXS Pods to the second NXS Hub.
+6. Plug it into CAM1.
+7. Connect your host's power supply and wait until the host has started.
+8. Connect both power leads. The NXS Pods draw their power over the coax.
 
 `nxs` calls a camera connector a port, `cam0` and `cam1`, and a link `<port>/<link>`, such as `cam0/A`.
 

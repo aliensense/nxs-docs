@@ -18,9 +18,15 @@ An IMX900 camera head behind its serializer on link A of an NXS Hub on CAM0, wit
 
 The head rides link A, and link B stays empty.
 
-1. Connect the head's serializer coax to link A of the NXS Hub.
-2. Plug the NXS Hub into CAM0.
-3. Connect the NXS Hub's power lead. The head draws its power over the coax.
+:::caution[Make every connection cold]
+Take out both power supplies, your host's and the NXS Hub's, before you touch the flat cable or a coax. A supply that is plugged in but switched off still counts as connected, and it can destroy your host's camera inputs. Use a same-side flat cable (Type A) only, since an opposite-side one short-circuits your host. Power up the host first and the NXS Hub last, and power down the other way round ([NXS Hub datasheet, §5.1](../../hub/datasheet/#51-power-sequencing)).
+:::
+
+1. Shut your host down and take out its power supply.
+2. Connect the head's serializer coax to link A of the NXS Hub.
+3. Plug the NXS Hub into CAM0.
+4. Connect your host's power supply and wait until the host has started.
+5. Connect the NXS Hub's power lead. The head draws its power over the coax.
 
 `nxs` calls a camera connector a port, `cam0` here, and a link `<port>/<link>`, such as `cam0/A`.
 
