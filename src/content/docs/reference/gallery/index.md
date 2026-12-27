@@ -69,6 +69,8 @@ cp /opt/aliensense/profiles/bare-head.yaml /etc/aliensense/suite.yaml
 nxs compose
 ```
 
+[Camera head without an NXS Pod](../../guides/bare-camera/) goes through it step by step.
+
 ## A monochrome NXS Pod
 
 A monochrome IMX900 NXS Pod on link A and a colour IMX900 NXS Pod on link B of the NXS Hub on CAM0:
@@ -147,6 +149,8 @@ Declare it:
 cp /opt/aliensense/profiles/mono-pod.yaml /etc/aliensense/suite.yaml
 nxs compose
 ```
+
+[Monochrome and colour cameras on one NXS Hub](../../guides/mono-camera/) goes through it step by step.
 
 ## One NXS Hub, two NXS Pods
 
@@ -234,6 +238,8 @@ cp /opt/aliensense/profiles/one-hub-two-pods.yaml /etc/aliensense/suite.yaml
 nxs compose
 ```
 
+[Multi-sensor dashboard on ROS 2](../../guides/multi-sensor-dashboard/) goes through it step by step.
+
 ## NXS Pod with a Click
 
 An NXS Pod with an FXOS8700 Click on link A of the NXS Hub on CAM1, no camera.
@@ -295,6 +301,8 @@ Declare it:
 cp /opt/aliensense/profiles/pod-with-click.yaml /etc/aliensense/suite.yaml
 nxs compose
 ```
+
+[Getting started with the NXS Pod](../../guides/unboxing/) goes through it step by step.
 
 ## Two NXS Hubs, four cameras
 
@@ -405,3 +413,5 @@ Declare it:
 cp /opt/aliensense/profiles/two-hubs-four-cameras.yaml /etc/aliensense/suite.yaml
 nxs compose
 ```
+
+[Four cameras on two NXS Hubs](../../guides/four-cameras/) goes through it step by step.

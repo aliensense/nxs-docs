@@ -141,6 +141,10 @@ connections:
   nxs-hub-cam0.csi: [host.cam0]
 ```
 
+## Setup
+
+[The deployment guide](../../../guides/deploy-jetson/) installs the tool, the kernel package and the assets on this host.
+
 ## Blocks it connects to
 
 * [NXS Hub (maxim,max96792a)](../../blocks/max96792a/)

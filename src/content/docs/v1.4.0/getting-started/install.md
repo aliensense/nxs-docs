@@ -9,11 +9,11 @@ The host tool needs Python 3.10 or later. Its package on PyPI is `aliensense-nxs
 
 ## On a camera host
 
-On a Jetson, install the tool with `pipx`, then install the release's node packages and the camera kernel package:
+A Jetson needs JetPack 7.2.1 for this release. Install the tool with `pipx`, then install the release's node packages and the camera kernel package:
 
 ```sh
 sudo apt update && sudo apt install -y pipx
-pipx install --system-site-packages 'aliensense-nxs[cyphal]'
+pipx install --force --system-site-packages --pip-args=--upgrade 'aliensense-nxs[cyphal]'
 nxs install
 ```
 
@@ -24,10 +24,10 @@ nxs --version
 ```
 
 ```
-nxs 1.3.0 (v1.3.0-0-g427b0def3)
+nxs 1.4.0 (v1.4.0-0-ge8d2d7ce5)
 ```
 
-The [Integration & Operation Manual](../../reference/nxs-integration-manual/) carries every step with its output in its Quick start chapter. Its Host platform setup chapter covers each host, a Modalix among them. With no network, `nxs install --from <directory>` installs from the release's unpacked offline bundle.
+The [Integration & Operation Manual](../../reference/nxs-integration-manual/) carries every step with its output in its Quick start chapter. Its Host platform setup chapter covers each host, a Modalix among them, and NVIDIA's camera hotfix, which each camera port of a Jetson needs. On a host that ran an earlier release, begin with its section 3.7. With no network, `nxs install --from <directory>` installs from the release's unpacked offline bundle.
 
 ## On a development machine
 
