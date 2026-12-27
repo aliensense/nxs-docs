@@ -1962,10 +1962,10 @@ Every command ends with one of the exit statuses below. A caller treats every ot
 
 ### 9.1 Programmatic surface (NxsClient)
 
-The same operations are available as a transport-independent Python SDK, `nxs.client.NxsClient`, which the CLI and the suite tooling are themselves built on. Code written against it runs unchanged across transports, since the transport is a constructor argument:
+The same operations are available as a transport-independent Python SDK, `nxs.personality.client.NxsClient`, which the CLI and the suite tooling are themselves built on. Code written against it runs unchanged across transports, since the transport is a constructor argument:
 
 ```python
-from nxs.transports import open_client
+from nxs.personality.transports import open_client
 c = open_client("i2c", bus="/dev/i2c-2", address=0x30)   # or "cyphal-serial", "cyphal-can"
 c.upload_image(image); c.vm_run(); c.set_param("sample_rate", 250)
 for sample in c.iter_samples():       # decoded from device descriptors
@@ -1974,9 +1974,11 @@ for sample in c.iter_samples():       # decoded from device descriptors
 
 `NxsClient` is a synchronous contract (`abc.ABC`). Transport-specific operations (bootloader recovery, stored-image peek, commissioning, CAN bit timing, CAN termination) are typed capability interfaces queried with `isinstance`. The interfaces are `SupportsRecovery`, `SupportsSocketPeek`, `SupportsCommissioning`, `SupportsBitTiming`, `SupportsCanTermination`. Streaming yields decoded `Sample`s and re-syncs decoding to `DESCRIPTOR_EPOCH` (§6.6). The commands that drive it are §9, and the workflows [`nxs-integration-manual.md`](../nxs-integration-manual/) §4.
 
-A name `nxs.client` exported in release 1.2.0 answers in this release. `ACTIVE_SLOT` reads as `RUNNING_SOCKET`. Reading `peek_slot`, `SupportsSlotPeek` or `SUPPORTED_PROTO_VERSION` as an attribute raises `AttributeError`, whose text names what to read instead. `from nxs.client import` of one of them fails as for any missing name.
+Release 1.2.0's `nxs.client` is `nxs.personality.client`, and its `nxs.transports` is `nxs.personality.transports`. `import nxs.client` and `import nxs.transports` raise `ImportError`, whose line names the package of both, `nxs.personality`.
 
-Release 1.2.0's `nxs.open_client` and its `nxs.cam` package left the top level. Reading `nxs.open_client` raises `AttributeError` that names `nxs.transports.open_client`, and reading `nxs.cam` or a name under it names `nxs.camera`. `from nxs import open_client` fails with Python's `cannot import name`. `import nxs.cam.laws` raises `ImportError` with the line `nxs.cam: a package of release 1.2.0; next: nxs.camera`.
+Each name the old `nxs.client` exported answers in `nxs.personality.client`. `ACTIVE_SLOT` reads as `RUNNING_SOCKET`. Reading `peek_slot`, `SupportsSlotPeek` or `SUPPORTED_PROTO_VERSION` as an attribute raises `AttributeError`, whose text names what to read instead. `from nxs.personality.client import` of one of them fails as for any missing name.
+
+Release 1.2.0's `nxs.open_client` and its `nxs.cam` package left the top level. Reading `nxs.open_client` raises `AttributeError` that names `nxs.personality.transports.open_client`, and reading `nxs.cam` or a name under it names `nxs.camera`. `from nxs import open_client` fails with Python's `cannot import name`. `import nxs.cam.laws` raises `ImportError` with the line `nxs.cam: a package of release 1.2.0; next: nxs.camera`.
 
 `NxsClient` offers none of release 1.2.0's `save_slot`, `delete_slot`, `read_active_slot`, `read_store_count`, `cycle` and `interface_version`. Calling one on a client raises `AttributeError`, whose text names the call that replaces it. A store socket holds one image, so nothing advances. `cycle` names `activate(socket)` of the client `open_client` returns.
 
