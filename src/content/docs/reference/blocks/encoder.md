@@ -59,7 +59,7 @@ The encoder runs no program of its own. Drawn on a host's frames output, it is a
 The node and the connections that join it, as the shipped rig profiles write them:
 
 ```yaml
-nxs: "1.3"
+nxs: "1.4"
 nodes:
   enc-cam0-a: {type: encoder, parameters: {codec: jpeg}}
 connections:

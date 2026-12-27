@@ -4,7 +4,7 @@ sidebar:
   order: 2
 ---
 
-Applies to: NXS v1.3 · product version 1.3.x
+Applies to: NXS v1.4 · product version 1.4.x
 
 | Document set | |
 |---|---|
@@ -89,7 +89,7 @@ A green LED, active high. Every firmware and bootloader state but identify drive
 
 The application flashes on a dark background. The count of flashes says what executes, and the tempo says health. Bootloader patterns invert the background, a lit LED notched by dark winks, so the two are distinguished at a glance without counting.
 
-A job is a click personality measuring, or a cam personality whose sensor streams. A cam personality with its door READY and its head parked is not a job, and neither is one with no head. A stored personality that does not run is not a job either. `nxs describe <nxs-pod>` names the image each socket of an NXS Pod holds and runs.
+A job is a click personality measuring, or a cam personality whose sensor streams. A cam personality with its door READY and its head parked is not a job, and neither is one with no head. A stored personality that does not run is not a job either. An NXS Pod's own report (Integration Manual §4.10) names the image each of its sockets holds and runs.
 
 | LED pattern | Meaning |
 |---|---|
@@ -108,11 +108,11 @@ A job is a click personality measuring, or a cam personality whose sensor stream
 
 | Quantity | Value |
 |---|---|
-| Supported hosts | NVIDIA Jetson Orin Nano Developer Kit, p3768 carrier, on Jetson Linux 36.4.4, which is JetPack 6.2.1, and 39.2.1, which is JetPack 7.2.1. Other carriers and releases on request |
+| Supported hosts | NVIDIA Jetson Orin Nano Developer Kit, p3768 carrier, on Jetson Linux 39.2.1, which is JetPack 7.2.1. Other carriers and releases on request |
 | Camera ports | the NXS Hub on CAM0 or CAM1 with links A and B, or one camera on a connector without an NXS Hub. That camera is a head whose personality the host runs, or an NXS Camera, which rides an NXS Hub's link with no NXS Pod too. 2 or 4 CSI lanes per port |
-| Release (`RELEASE`) | 1.3.0, the four bytes `0x00000301` ([Interface Description §2](../nxs-host-interface/)) |
+| Release (`RELEASE`) | 1.4.0, the four bytes `0x00000401` ([Interface Description §2](../nxs-host-interface/)) |
 | Module kind (`MODULE_KIND`) | 1 on every NXS Pod, with a camera head or none, so an NXS Pod reads 1 too ([Interface Description §4.1](../nxs-host-interface/)) |
-| NXS image format version (major.minor) | 1.3, the product's major and minor |
+| NXS image format version (major.minor) | 1.4, the product's major and minor |
 | Sample size | ≤ 128 bytes (≤ 110 through the I²C sample record — [Interface Description §6.3](../nxs-host-interface/)) |
 | Output fields per personality | 16 |
 | Parameters per personality | 16 |
@@ -142,7 +142,7 @@ A job is a click personality measuring, or a cam personality whose sensor stream
 | Firmware rollback watchdog | 3 s |
 | CAN bit-timing profiles | FD 1M/4M (default) and 1M/2M, Classic 1M, 500k, 250k and 125k |
 | CAN termination | on-board split termination (v2 hardware), software-selected, off by default |
-| Time synchronization between NXS Pods | typical 0.1 ms, max 0.5 ms on I²C and CAN-FD host links, millisecond-class on serial. Host-disciplined. Each push carries its own validity window. The `nxs` tools set it to ten times their push cadence, so ten consecutive lost pushes end the discipline ([Interface Description §6.8](../nxs-host-interface/)). Each NXS Pod serves its live error bound |
+| Time synchronization between NXS Pods | typical 0.1 ms, max 0.5 ms on I²C and CAN-FD host links, millisecond-class on serial. Host-disciplined. Each push carries its own validity window. The `nxs` tools set it to ten times their push cadence, so ten consecutive lost pushes end the discipline ([Interface Description §6.8](../nxs-host-interface/)). These figures are measured between NXS Pods. The error bound that each NXS Pod serves is a worst case and may be larger |
 
 Sample-rate ceilings are sensor- and transport-bound. The supported-sensor table below lists each personality's configurable rate range. Per-subject decimation thins the SI subjects independently of the raw stream (see [Integration & Operation Manual](../nxs-integration-manual/)).
 
@@ -192,7 +192,7 @@ On a Jetson that range starts at the lowest rate the connector's `<connector>_fr
 | `imx900` | Sony IMX900, global shutter | 2064x1552 RAW10 | 1 camera, 18.49–105.18 fps. 2 cameras, 15.73–52.65 fps |
 | `imx335` | Sony IMX335, rolling shutter | 1920x1080 RAW10 | 1 camera, 16.32–59.84 fps |
 
-On 2 CSI lanes the frame-synced IMX900 1920x1080 pair runs at 30 and 50 fps, and on 4 CSI lanes at 60 fps.
+On 2 CSI lanes at 2400 Mbps the frame-synced IMX900 1920x1080 pair runs at 30 and 50 fps, and on 4 at 60 fps. One Jetson Orin Nano ran 60 fps on 2 lanes at that rate too. Another rig delivered 58 on 2 lanes. The count at the bring-up judges each rig.
 
 An NXS Camera serves the capture cells of the map and its own description, with no NXS Pod door. It answers at `0x31` on a connector's own bus, or at its link's camera alias behind an NXS Hub. Its cam personality, of the `native` law family, describes the parameters and the modes it serves, and the host never uploads it. The host drives it through the camera door, as it drives an NXS Pod's ([Interface Description §6.12](../nxs-host-interface/)).
 
@@ -204,7 +204,7 @@ The product version is `MAJOR.MINOR.PATCH`.
 - MINOR: the contract grew into reserved space. That is a new cell, region type, record type, parameter id, port type, law family or command. It is also a new opcode or execution model of the personality image format. Rebuild personality images with the matching `nxs` tool.
 - PATCH: drop-in, always.
 
-A host reads a device of its own MAJOR at any MINOR and ignores the cells, ids and records it does not know. It refuses another MAJOR. So a 1.3 tool reads an NXS Pod of a later 1.x release and never flashes its firmware down.
+A host reads a device of its own MAJOR at any MINOR and ignores the cells, ids and records it does not know. It refuses another MAJOR. So a 1.4 tool reads an NXS Pod of a later 1.x release. It leaves the firmware as it is where no camera port reaches the NXS Pod ([Interface Description §2](../nxs-host-interface/)).
 
 A host package is no public contract. Its `host.yaml`, its programs and the class that implements the host belong to the `nxs` release that ships them. The tool loads a host package built for its own `MAJOR`, a later `MINOR` among them. It refuses a package of another `MAJOR`, naming both releases.
 

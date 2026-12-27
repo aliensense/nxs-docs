@@ -130,7 +130,7 @@ The host runs its programs by role: `setup`, `boot`, `up`, `recover`, `view`, `i
 ## In a declaration
 
 ```yaml
-nxs: "1.3"
+nxs: "1.4"
 nodes:
   host: {type: jetson}
   nxs-hub-cam0:

@@ -4,7 +4,7 @@ sidebar:
   order: 9
 ---
 
-Applies to: NXS v1.3 · product version 1.3.x · `nxs` tool 1.3.x
+Applies to: NXS v1.4 · product version 1.4.x · `nxs` tool 1.4.x
 
 | Document set | |
 |---|---|
@@ -61,7 +61,7 @@ One word for each thing. Every released document uses a term as this glossary de
 | hook | A member of a block that the tool calls: its `describe`, its `options`, its `compose` and its `report`. An NXS Hub directory's hooks are the members of the blocks its node package's entry points name. | flows, the flow, a flow, each flow, its flow, hub flow, hub flows | all |
 | host package | The package that describes a host block to `nxs`: its `host.yaml`, its programs, its frame library and the class that implements the host. `nxs` finds it in a node package or under a source tree's `hosts/`. | host plugin, host plugins, the plugin, a plugin, its plugin, host's plugin, the plugins, no plugin, each plugin, every plugin, plugin package | all |
 | node package | The wheel that carries one node: a host package, an NXS Hub directory or a personality, `aliensense-nxs-<slug>`. The slug is the model in the node's type, `imx900` for `framos,imx900`. The package names the type it offers. The release's assets carry it, and `nxs install` installs it beside `nxs`. | add-on | released |
-| subsystem | A node type that stands for a group of nodes, its body in the node package's `subsystem.yaml`. The body names the inner nodes and their connections, the ports it shows and the parameters it shows. The tool replaces a subsystem node with its body before it reads the graph, and the subsystem owns nothing. |  | released |
+| subsystem | A node type that stands for a group of nodes, its body in the node package's drawing. A wheel-built node package holds the drawing as `<type>.nxs`, which the build makes from the author's `subsystem.yaml`, and a source checkout holds the `subsystem.yaml`. The body names the inner nodes and their connections, the ports it shows and the parameters it shows. The tool replaces a subsystem node with its body before it reads the graph, and the subsystem owns nothing. |  | released |
 | NXS Hub directory | The directory that describes an NXS Hub to `nxs`: its `nxs-hub.yaml`, the facts files and programs of its deserializer and serializer, its blocks and its carrier defaults. The NXS Hub's node package carries the product's own. An NXS Hub directory owns no cam personality, since every port offers every installed one. | pack, descriptor pack | released |
 | NXS Hub | The GMSL deserializer board on a camera connector of the host. It carries two coax links, A and B. It runs no program: the owner of its bus programs it through the NXS Hub personality. | Hub, the hub, deserializer board, des board, GMSL board | all |
 | link | One of the NXS Hub's two coax connections, A or B. | coax channel | released |
@@ -86,14 +86,14 @@ One word for each thing. Every released document uses a term as this glossary de
 | kind | How a commit of a row runs, the same three on every device. APPLY writes the value live, RUN re-runs the configure with it, and GATE parks or starts the stream (host interface §6.4). | TRIGGER kind | released |
 | store | The flash of an NXS device that keeps one image per socket, beside the device's configuration and its calibration record. A save replaces the image its socket held, and a save the flash cannot hold beside what it keeps is refused, `ENOSPC`. At boot an NXS Pod runs its `CLICK` socket's click personality and serves its `CAMERA` socket's cam personality at the camera door. | slot table, flash store | released |
 | socket | One entry of the store, named by the place of the device its image serves: `CAMERA` (0) the head's cam personality and `CLICK` (1) the mikroBUS socket's click personality on an NXS Pod, `SCHEDULE` (2) an NXS Module's graph image, and 3 to 7 the images that graph image names, found by name and CRC-32. A socket the device does not have reads empty (host interface §6.5). |  | released |
-| alias | The address an NXS Pod answers at behind a link, 0x32 on link A and 0x34 on link B by default. The NXS Pod node states it in its `alias` and `door` parameters, which `nxs generate` writes. Also the stable name of a camera bus, `/dev/i2c-cam0`, that the udev rule of `nxs compose` gives a connector. |  | released |
+| alias | The address an NXS Pod answers at behind a link, 0x32 on link A and 0x34 on link B by default. The NXS Pod node states it in its `alias` and `door` parameters, which `nxs generate` writes. Also the stable name of a camera bus, `/dev/i2c-cam0`, that the udev rule of `nxs install` gives a connector. |  | released |
 | rig | The hardware a declaration describes: the host, its NXS Hubs and NXS Pods. |  | released |
 | rig profile | A declaration of the rig of one guide, which the assets carry under `/opt/aliensense/profiles/`. `nxs install` types its host node for the host it runs on, and a guide copies it to `/etc/aliensense/suite.yaml`. |  | released |
 | assets | The release's node packages, the law families, the NXS Pod firmware, the model assets and the rig profiles, one download versioned with `nxs`. `nxs install` installs the packages and lands the rest under `/opt/aliensense`. | descriptor tarball, asset bundle | released |
 | model asset | A trained network a module personality runs. The personality names it by its name and the SHA-256 of its bytes, and the assets carry it under `personalities/models/` (host interface §6.13). |  | released |
 | capture stack | The host's camera pipeline from the kernel to the frames an application reads. On a Jetson it is the kernel modules, the device tree, Argus and the ISP. | camera stack, video stack | released |
 | boot table | The host's table of boot entries, `extlinux.conf` on a Jetson. `nxs compose` writes one entry in it, labelled `aliensense_gen`, with the device tree overlays of the declared ports. |  | released |
-| daemon | `nxsd`, the service that activates the current generation at boot and keeps the ports at it. It calls the executor's tick on each port and keeps the declared NXS Pods disciplined and bridged to ROS 2. | background service | released |
+| daemon | `nxsd`, the service that activates the current generation at boot and keeps the ports at it. It calls the executor's tick on each port and runs the ROS 2 bridge of each NXS Pod behind a camera port whose samples are drawn. That bridge keeps the NXS Pod's time. | background service | released |
 | degraded | The verdict of a port that runs with a resource down, a link's. The links that locked stream, and the down link's steps wait for a join. `nxs compose` and `nxs up` end 0 on it, and `nxs describe` of the port names the down link. |  | released |
 | required | The pin `required: true` on a camera node. Its link must lock, or the port's bring-up refuses. A camera node without it leaves its port degraded when its link does not lock. |  | released |
 | chromacity | The pin on a camera node that names the part on its head, `color` or `mono`. `nxs generate` writes it from the part the head's camera door serves. A part the door serves stands over the pin, which serves a head whose door serves none. Without either the camera takes the part its personality declares. A monochrome camera publishes `mono8`. |  | released |
@@ -141,7 +141,6 @@ A name is written as the product writes it, and it may open a sentence in lower 
 | `nxs` | the host tool and its command |
 | `nxsd` | the daemon |
 | `nxs-camera` | the command that runs a port's camera nodes, the owners of its links' frames, on a host where `nxsd` does not run |
-| `nxs-camera-owner` | the owner of one camera link's frames on a host with no ROS 2, which the camera family's wheel carries beside `libnxs` |
 | `libnxs` | the runtime library |
 | `libnxs-pod` | the runtime library of the NXS Device Interface's client |
 | `libnxs-camera` | the runtime library of a port's camera blocks |
@@ -180,7 +179,7 @@ A technical term is one phrase, as the field names it, and passes the word rules
 | probe verdict | how the last `probe()` of a door's personality ended, served in `PROBE`: UNKNOWN, SILENT, MISMATCH, ANSWERS, CONSISTENT or IDENTIFIED. MISMATCH is a device of another part, and the last three are a pass by the probe strength (host interface §4.1) |
 | edge enhancement | the ISP stage that sharpens edges |
 | noise reduction | the ISP stage that filters noise |
-| link's owner | the one process that holds a camera link's capture session and serves its frames to every consumer that attaches. It is the camera node, or `nxs-camera-owner` on a host with no ROS 2. It is not the owner of an NXS Hub's bus |
+| link's owner | the one process that holds a camera link's capture session and serves its frames to every consumer that attaches. It is the link's camera node. A link drawn into no `ros2` node has no owner, so one program reads it. A pipeline that needs the picture twice uses GStreamer's `tee`. It is not the owner of an NXS Hub's bus |
 | starter | the process that starts a camera link's owner, `nxsd` or `nxs-camera`. The owner claims the link when it opens it, so one owner serves a link at a time |
 | frames socket | a camera link's local sequenced-packet socket, `<state store>/frames/<port>-<link>`, through which a consumer attaches to the link's owner |
 | attached session | a consumer's session on the frames a link's owner serves, from `nxs_frames_attach`. It opens no capture session of its own |

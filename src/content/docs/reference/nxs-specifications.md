@@ -4,7 +4,7 @@ sidebar:
   order: 1
 ---
 
-Applies to: NXS v1.3 · product version 1.3.x
+Applies to: NXS v1.4 · product version 1.4.x
 
 | Document set | |
 |---|---|
@@ -108,7 +108,7 @@ A click personality is a short, human-readable Python description of the sensor,
 ## Software
 
 - `nxs` CLI and Python SDK. Its actions are `compose`, `up`, `down`, `describe`, `run` and `set`, and an NXS Pod's programs run under `run`. It uploads and compiles personalities, sets their parameters, prints decoded SI samples (`view`) and commissions node/subject IDs with CAN bit timing and termination. It calibrates (`calibrate`), sets an IMU's mount rotation (`set orientation=`), lights the locate LED (`identify`) and pushes firmware (`firmware`). The same commands run over I²C, Cyphal/serial, and Cyphal/CAN. Installs as one wheel via `uv tool install`, and each host package, NXS Hub directory and personality as a node package of its own via `nxs install`
-- Suite management: the rig is declared in one `suite.yaml`, each node a type with its parameters and the connections between their ports. Every block describes itself, and `nxs describe` prints what a type offers. `nxs compose` compiles the declaration, records it as a generation and activates it, converging every port and NXS Pod. `nxs describe --generations` lists the last five, and `nxs compose --rollback` activates an earlier one. A bare `nxs describe` reports the declaration against the rig node by node. `nxs generate --freeze` adopts live tuning back into the declaration
+- Suite management: the rig is declared in one `suite.yaml`, each node a type with its parameters and the connections between their ports. Every block describes itself, and `nxs describe` prints what a type offers. `nxs compose` compiles the declaration, records it as a generation and activates it, converging every port and NXS Pod. `nxs describe --generations` lists the last five, and `nxs compose --rollback` activates an earlier one. A bare `nxs describe` reports the declaration against the rig node by node. `nxs generate --freeze` adopts the live values of the Clicks back into the declaration
 - Multi-node provisioning over the bus — compile a personality once to a file, serve it to many nodes over the standard Cyphal file protocol
 - ROS 2: the bundled host-side bridge (`nxs ros2`) maps the self-described SI fields onto standard ROS 2 topics. A sensor whose samples the declaration draws into the `ros2` node appears on the right topic with no per-sensor configuration, with optional device-to-host time-synced stamps
 - AI personality generation: personalities are authored against a public DSL, with AI-assisted generation from the sensor datasheet as the primary flow. It covers any mikroBUS Click sensor on I²C / SPI / UART / AN / PWM

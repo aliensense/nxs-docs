@@ -55,7 +55,7 @@ p1 -> block
 The node and the connections that join it, as the shipped rig profiles write them:
 
 ```yaml
-nxs: "1.3"
+nxs: "1.4"
 nodes:
   ros2: {type: ros2}
 connections:

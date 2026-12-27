@@ -39,7 +39,7 @@ An NXS Hub is the GMSL deserializer board on a camera connector of the host, wit
 Its declaration is the rig profile `two-hubs-four-cameras`. These are the profile's lines for one camera, on link B of `cam0`, with the host and its NXS Hub:
 
 ```yaml
-nxs: "1.3"
+nxs: "1.4"
 nodes:
   host:
     type: jetson
@@ -72,14 +72,16 @@ connections:
 
 Each connection is one cable or board connector. The first is the camera cable, which makes the host the owner of the NXS Hub's bus. The other three run from the NXS Hub through the serializer and the NXS Pod to the camera. The profile declares four such chains, then each link's frames into the `ros2` node and a JPEG encoder.
 
-Copy the profile to your declaration and compose it:
+Copy the profile to your declaration and compose it. The copy replaces the declaration you have, so move one you want to keep aside first:
 
 ```sh
 cp /opt/aliensense/profiles/two-hubs-four-cameras.yaml /etc/aliensense/suite.yaml
 nxs compose
 ```
 
-On the Jetson each NXS Hub's output solves 2 lanes at 2400 Mbps. [Four cameras on two NXS Hubs](../four-cameras/) runs this rig step by step, with what each command prints.
+Reboot when it prints `reboot needed`. Once `nxs describe` shows both ports up, run `nxs compose` again. It puts the personality of the IAM20680 Click that the profile declares on its NXS Pod.
+
+On the Jetson each NXS Hub's output solves 2 lanes at 2400 Mbps.
 
 ## 2. The same rig on a Modalix
 
@@ -128,8 +130,6 @@ These are the lines the rig profile `one-hub-two-pods` declares for its own MS56
 2. Write the lines into `/etc/aliensense/suite.yaml`.
 3. Run `nxs compose`.
 
-[Multi-sensor dashboard on ROS 2](../multi-sensor-dashboard/) runs a rig with this Click and plots its samples.
-
 ## 4. An NXS Camera on a link
 
 A native head is a head that programs its own sensor and serves the capture cells of the map and its own description. An NXS Camera is a camera built on a native head, such as an image sensor that an FPGA runs. It answers the camera door alone, with no NXS Pod.
@@ -148,16 +148,20 @@ connections:
 The node `nxs-pod-cam0-b` and its connection `nxs-pod-cam0-b.ser` leave the declaration. The camera's door answers at link B's camera alias, `0x35`, as the NXS Pod's camera door did. `nxs up` commits the stream off, the mode, the rate and the stream on at that door. The host uploads the NXS Camera nothing, and the NXS Hub's laws judge it as any camera.
 
 1. Install the NXS Camera's cam personality with `nxs install ./<name>`.
-2. Pull the NXS Hubs' power leads, shut your host down with `sudo poweroff`, and take out its power supply ([NXS Hub datasheet, §5.1](../../hub/datasheet/#51-power-sequencing)).
-3. Connect the NXS Camera to link B of the NXS Hub on CAM0.
-4. Power your host, and the NXS Hubs once it has started.
-5. Write the lines into `/etc/aliensense/suite.yaml`.
-6. Run `nxs compose`.
-
-[Custom cam personality](../custom-camera/) shows how a cam personality is written and installed.
+2. Park the rig with `nxs down`.
+3. Pull both NXS Hubs' power leads.
+4. Shut your host down with `sudo poweroff`.
+5. Take out your host's power supply, as §2.3 of the [Integration & Operation Manual](../../reference/nxs-integration-manual/#23-connecting-the-nxs-hub) says.
+6. Connect the NXS Camera to link B of the NXS Hub on CAM0.
+7. Connect your host's power supply.
+8. Wait until your host has started.
+9. Connect both NXS Hubs' power leads.
+10. Write the lines into `/etc/aliensense/suite.yaml`.
+11. Run `nxs compose`.
+12. Reboot when it prints `reboot needed`.
 
 ## Next steps
 
-- Choose your host and your first rig: [Choosing a host and a rig](../getting-started/).
 - Read the words of the model: [Glossary](../../reference/nxs-glossary/).
 - Read the declaration and the six actions in full: [Integration & Operation Manual](../../reference/nxs-integration-manual/).
+- Read the cause of a line `nxs` prints, and the command that follows it: [Troubleshooting](../../reference/nxs-integration-manual/#6-troubleshooting).

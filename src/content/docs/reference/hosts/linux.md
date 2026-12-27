@@ -55,12 +55,12 @@ The host takes no parameter.
 
 ## Programs
 
-The host runs its programs by role: `up`, `view`, `install`. `nxs host run view` opens a window per camera link on the display. `nxs host run install` installs the host's system files, and `nxs install` runs it too.
+The host runs its programs by role: `up`, `view`, `install`. `nxs host run view` opens a window per camera link on the display. A colour link's window ends at its start, since `nxssrc` hands on no `bayer_rggb8`. `nxs host run install` installs the host's system files, and `nxs install` runs it too.
 
 ## In a declaration
 
 ```yaml
-nxs: "1.3"
+nxs: "1.4"
 nodes:
   host: {type: linux}
   nxs-hub-cam0:

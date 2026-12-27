@@ -115,7 +115,7 @@ The NXS Pod's programs run by `nxs <node> run <program>`. Its own trailer names 
 The node and the connections that join it, as the shipped rig profiles write them:
 
 ```yaml
-nxs: "1.3"
+nxs: "1.4"
 nodes:
   module-cam0: {type: nxs-module}
 connections:

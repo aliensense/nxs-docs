@@ -4,7 +4,7 @@ sidebar:
   order: 8
 ---
 
-Applies to: NXS v1.3 · release 1.3.0, `RELEASE` bytes `01 03 00 00` · image format 1.3
+Applies to: NXS v1.4 · release 1.4.0, `RELEASE` bytes `01 04 00 00` · image format 1.4
 
 | Document set | |
 |---|---|
@@ -113,10 +113,10 @@ The header is the one fixed layout of the interface, `0x0000` to `0x00FF`. A hos
 | `0x0020` | `CLICK_ADDR` | u8 | RO | The bus address of the sampling personality an NXS Pod runs, 0 elsewhere |
 | `0x0021` | `VM_ERROR` | u8 | RO | An NXS Pod's VM error byte, 0 elsewhere |
 | `0x0022` | `PROBE_RETRIES` | u8 | RO | An NXS Pod's failed probe attempts since its personality last started, wrapping past 255 to 0. 0 elsewhere |
-| `0x0023` | `STATUS` | u8 | RO | Poll bits: bit 0 a sample is ready, bit 1 the VM is in error, bit 7 the runner runs |
+| `0x0023` | `STATUS` | u8 | RO | Poll bits: bit 0 a sample is ready, bit 1 the VM is in error, bit 7 the runner runs. Bit 2 is set while an NXS Module runs steady |
 | `0x0024` | `CALIBRATION_EPOCH` | u8 | RO | Wrapping count of calibration applies, 0 elsewhere |
 | `0x0025` | reserved | u8 | RO | `0` |
-| `0x0026` | `RELEASE` | 4 | RO | `01 03 00 00`, release 1.3.0: MAJOR, MINOR and PATCH one byte each in address order, then 0 |
+| `0x0026` | `RELEASE` | 4 | RO | `01 04 00 00`, release 1.4.0: MAJOR, MINOR and PATCH one byte each in address order, then 0 |
 | `0x002A` | `DESC_SIZE` | u32 | RO | Bytes of the description (§5) |
 | `0x002E` | `DESC_PAGE` | u16 | RW | The 32 KB page the description window serves, 0 at power-on |
 | `0x0030` | `COMMIT` | u8 | WO | `1` applies the staged set, `2` discards it (§8) |
@@ -126,12 +126,12 @@ The header is the one fixed layout of the interface, `0x0000` to `0x00FF`. A hos
 
 `RELEASE` names the release whose interface the device serves, its MAJOR at `0x0026`, its MINOR at `0x0027` and its PATCH at `0x0028`. A host reads a door of its own MAJOR at any MINOR and PATCH, and refuses another MAJOR. Within a MAJOR the header's cells, the region types, the record types and the ids only grow into reserved space. A host ignores a cell, a region type, a record type or an id it does not know. A 1.3 host therefore reads a door of a later 1.x release, and a 1.3 device serves every later 1.x host.
 
-A new cell in a reserved span rides a MINOR. So does a new region type, record type, parameter id, port type, law family or command. A layout move, a removal or a change of a meaning is a MAJOR. A tool reads an NXS Pod of a later release of its MAJOR and leaves its firmware as it is.
+A new cell in a reserved span rides a MINOR. So does a new region type, record type, parameter id, port type, law family or command. A layout move, a removal or a change of a meaning is a MAJOR. A tool reads an NXS Pod of a later release of its MAJOR. It leaves the firmware as it is where no camera port reaches the NXS Pod.
 
 | Constant | Value | Meaning |
 |---|---|---|
 | `MAP_ID` | `0xC4` | Served at `0x0000` by every door |
-| `RELEASE` | `01 03 00 00` | The four bytes at `0x0026`, release 1.3.0 |
+| `RELEASE` | `01 04 00 00` | The four bytes at `0x0026`, release 1.4.0 |
 | `MAP_LATCH_SIZE` | `0x0100` | Bytes a read latches at its first byte |
 | `ROW_CAPACITY_MAX` | 1024 | Rows the `CELLS` layout allows |
 | `REGION_TABLE_MAX` | 16 | Entries the table holds |
@@ -240,6 +240,8 @@ An image's execution model, a configure then a stream or a configure then a loop
 
 On an NXS Module a graph image takes the SCHEDULE-kind socket that holds an image of its name, else the first empty one. The SCHEDULE-kind sockets are `SCHEDULE` and `SCHEDULE_1`. Every other image takes the IMAGE socket by the same rule. A name past the sockets of its kind is refused with `ENOSPC`. The executor finds each image a block names by its name and the CRC-32 its `STORE_CRC` cell serves. A camera personality loaded while another streams is refused with `EEXIST`, and the host's refusal names the connector.
 
+A graph image's `GRAPH_PORTS` record states each csi output of its blocks, its lanes and its lane rate, one 32-byte row each (Interface Description §10.1). An image whose record breaks the rules there does not parse, and the executor reads no row.
+
 The driver door serves the trailer of the personality its host kernel driver owns alone. With none running it serves `PERSONALITY_COUNT` 0 and reads INERT. A stored personality that does not run serves no trailer. It shows in its socket's `STORE_DIRECTORY` entry and `STORE_CRC` cell alone.
 
 An NXS Camera or a maker's device serves a ROM. The tool compiles a personality's facts file into that ROM:
@@ -336,7 +338,7 @@ A camera personality's family facts live in its own records. `CAMERA_HEAD`, type
 | `0x010D`, `0x010E` | `AUTO_EXPOSURE`, `AUTO_WHITE_BALANCE` | | APPLY | Enums, the image processor's automatic exposure and white balance: `0` off, `1` on |
 | `0x010F` | `TRIGGER_OFFSET_NS` | `ns` | APPLY | Read-only, what the head adds to the pulse's low time under the fast trigger, at the mode and the line in effect. The row names the run value that holds it at `ROW_BOUND_MIN_AT` and `ROW_BOUND_MAX_AT` |
 
-A head that takes no trigger serves no trigger row. The pulse reaches a head on a logic line, a `gpio` port of a `PORTS` record. A trigger source that drives one is a node of its own, and release 1.3 runs no program for it. An NXS Pod reads the part with the personality's part probe at boot and in its first configure. It serves UNKNOWN until a read names one. A device that serves a ROM paints its own part.
+A head that takes no trigger serves no trigger row. The pulse reaches a head on a logic line, a `gpio` port of a `PORTS` record. A trigger source that drives one is a node of its own, and release 1.4 runs no program for it. An NXS Pod reads the part with the personality's part probe at boot and in its first configure. It serves UNKNOWN until a read names one. A device that serves a ROM paints its own part.
 
 **The `CAMERA_MAP` record.** N is its mode count. A host finds the mode table, the bounds and the probe from N alone:
 
@@ -533,7 +535,7 @@ An NXS Pod's main door powers up READY, since it always takes the NXS Pod's own 
 
 | Cell | Power-on value |
 |---|---|
-| `MAP_ID`, `DOOR`, `MODULE_KIND`, `RELEASE` | `0xC4`, the door, the class, `01 03 00 00` |
+| `MAP_ID`, `DOOR`, `MODULE_KIND`, `RELEASE` | `0xC4`, the door, the class, `01 04 00 00` |
 | `STATE`, `ERROR` | READY and 0, or FAULT and the errno when the hardware fails. INERT and 0 at an NXS Pod's driver door |
 | `FW_VERSION_*` | The device's version |
 | `PARAM_COUNT`, `ROW_CAPACITY`, `PERSONALITY_COUNT`, `REGION_COUNT` | The description's counts and the device's capacities |
@@ -584,6 +586,7 @@ A valid set the device cannot take, and a run that fails in the device's own log
 | `ETIME` | 62 | A run reached its bound |
 | `EILSEQ` | 138 | A hardware read did not match the value the device expects |
 | `ECANCELED` | 140 | A run was aborted |
+| `EACCES` | 13 | A run whose program is sealed under another key than the device holds, refused before it runs |
 | `EFAULT` | 14 | The device's logic faulted at a point no other errno names |
 | `ENXIO` | 6 | A run whose program names no bus address or bus profile for its hardware |
 | `EFBIG` | 27 | A run whose program is larger than the device's runner holds |
@@ -617,11 +620,13 @@ The sample record holds a u64 latch time at 0, a u64 timestamp at 8 and a u16 se
 | +0x300 | `FILE` | 64 | The record of the file the model partition holds, a FILE socket's during its file session |
 | +0x400 | `STORE_DIRECTORY_UPPER` | 384 | 24 entries of 16 bytes, entry i the socket 8 + i. A device of 8 sockets reads 0 here |
 
-An entry holds the socket's state at 0, the image's execution model at 1 and its size as u16 at 2. The image format's major and minor follow at 4, its row count at 6 and its output count at 7. The first 8 bytes of its name sit at 8. The state reads `0` EMPTY, `1` HELD, or `2` RUNNING while the socket's image runs. A socket the device does not have reads EMPTY. A FILE socket's entry serves its state and the first 8 bytes of its label alone, every other byte 0, its size among them.
+An entry holds the socket's state at 0, the image's execution model at 1 and its size as u16 at 2. The image format's major and minor follow at 4, its row count at 6 and its output count at 7. The first 8 bytes of its name sit at 8.
+
+The state reads `0` EMPTY, `1` HELD, or `2` RUNNING while the socket's image runs. An `ACTIVATE` of the `CLICK` socket answers before the runner reports, so an entry that read HELD reads HELD until the runner's next status. An entry that already read RUNNING keeps reading RUNNING, since the runner's last status still names that socket. A socket the device does not have reads EMPTY. A FILE socket's entry serves its state and the first 8 bytes of its label alone, every other byte 0, its size among them.
 
 A file's load into a FILE socket holds the bytes to the file's SHA-256 at its finish, on either carrier. Over I²C the digest is the one `FILE` stages, and over Cyphal the one `LOAD_TO_SOCKET` carries (Interface Description §6.14).
 
-The store's commands follow, and `DELETE` and `ACTIVATE` name a socket in `CMD_ARG`:
+The store's commands follow. `DELETE` and `ACTIVATE` name a socket in `CMD_ARG`, and `RUN_PROGRAM` a socket bit and a row there:
 
 | `CMD` | Command | What the device does |
 |---|---|---|
@@ -629,9 +634,12 @@ The store's commands follow, and `DELETE` and `ACTIVATE` name a socket in `CMD_A
 | 1 | `SAVE` | Keeps the loaded image in its socket, in place of what the socket held. The socket is the one its execution model takes, or on an NXS Module the IMAGE socket of its name. `CMD_ARG` 0. `ENOTSUP` for an image the device stores no socket for. `ENOSPC` when no IMAGE socket is free or the flash has no room. `ENODATA` with nothing loaded |
 | 2 | `DELETE` | Empties socket `CMD_ARG`. `ENOENT` for an empty socket or one the device does not have |
 | 3 | `CLEAR_STORE` | Empties every socket |
-| 4 | `ACTIVATE` | Runs the image of socket `CMD_ARG`: `CLICK` on the main VM, `CAMERA` at the camera door, a SCHEDULE-kind socket's root on the executor. A root another socket holds keeps running. `ENOENT` for an empty socket, `EBADF` for an image that does not parse. `EBUSY` while a bring-up runs on the device, the schedule of any socket's root, since `VM_STATE` and `VM_ERROR` hold one verdict. A root that is up does not make the device busy |
+| 4 | `ACTIVATE` | Runs the image of socket `CMD_ARG`: `CLICK` on the main VM, `CAMERA` at the camera door, a SCHEDULE-kind socket's root on the executor. A `CLICK` entry that read HELD reads so until the runner's next status, and one that read RUNNING stays RUNNING. A root another socket holds keeps running. `ENOENT` for an empty socket, `EBADF` for an image that does not parse. A `CAMERA` image the camera run does not serve also answers `ENOEXEC`, `ENXIO` or `ENOTSUP`, and `ENOENT` where it lacks a record. `EBUSY` while a bring-up runs on the device, the schedule of any socket's root, since `VM_STATE` and `VM_ERROR` hold one verdict. A root that is up does not make the device busy |
+| 22 | `RUN_PROGRAM` | Runs one forced program of a root an NXS Module runs, to its end. Bit 7 of `CMD_ARG` picks `SCHEDULE` or `SCHEDULE_1`, and bits 6 to 0 the row of its `GRAPH_PROGRAMS`. `CMD_ERROR` pends until the run ended, unless a write taken meanwhile holds it pending. `ENOENT` for an empty socket, a root that is not up or a row past the table. `EINVAL` for a row that is not `FORCED`. `EBUSY` while a bring-up runs, or where a camera's capture did not pause inside its bound. On I²C it answers `EBUSY` too while a session holds the device. Over Cyphal a request gets no reply while another transport holds a session, and one with no `parameter[0]` answers `EINVAL`. During a pull of the device it answers `STATUS_FAILURE` and leaves `cmd_error` pending. An NXS Pod answers `ENOENT` |
 
-A host whose `SAVE` ends `ENOSPC` while the socket holds an image deletes the socket, saves again, and says so in one line. At boot an NXS Pod serves its `CAMERA` image at the camera door and runs its `CLICK` image on the main VM.
+A host whose `SAVE` ends `ENOSPC` while the socket holds the image it replaces deletes the socket, saves again, and says so in one line. On an NXS Module that socket is the one that holds the image's name. An entry's name of 8 bytes may be the start of a longer one. There the host deletes the socket only where the type in the running image's records names the same personality. Otherwise it deletes nothing and ends in one line that names the socket. Over Cyphal, which serves the whole name, the host goes by the name alone.
+
+At boot an NXS Pod serves its `CAMERA` image at the camera door and runs its `CLICK` image on the main VM.
 
 **`DEVICE`**, every door. It holds the serial, and at a main door the build. Its entry's `FLAGS` lists the sub-regions the door serves: bit 1 `TIME_SYNC`, bit 2 `CALIBRATION`, bit 3 `DIAG` and bit 4 `CONTEXT`. A driver door serves the serial alone and reads 0 in the rest. A main door that lists none serves the serial and the build, and reads 0 in the rest.
 
@@ -639,6 +647,8 @@ A host whose `SAVE` ends `ENOSPC` while the socket holds an image deletes the so
 |---|---|---|---|---|---|
 | +0x000 | `SERIAL` | 12 | RO | always | The device's serial, most significant byte first, NUL-padded |
 | +0x010 | `BUILD_INFO` | 64 | RO | a main door | The firmware's build record, NUL where the device serves none |
+| +0x050 | `SEAL_CHECK` | 4 | RO | a main door | The check value of the key the firmware unseals a sealed section with, zeros where the device serves none |
+| +0x060 | `KEYHASH` | 32 | RO | a main door | The KEYHASH of the image the firmware runs, the key its bootloader took, zeros where the device serves none |
 | +0x0C0 | `TIME_SYNC` | 32 | RW | bit 1 | The device's clock relation to the host |
 | +0x100 | `CALIBRATION` | 256 | RW | bit 2 | The running personality's calibration record |
 | +0x200 | `DIAG` | 32 | RO | bit 3 | The device's diagnostic counters |
@@ -662,7 +672,7 @@ The map carries one record stream on the sample cells, and the held personality 
 The bench is a host running the `nxs` tool, with the device on its own bus or behind an NXS Hub:
 
 1. Connect the device.
-2. Install the tool with `pipx install --system-site-packages aliensense-nxs`.
+2. Install the tool with `pipx install --force --system-site-packages --pip-args=--upgrade aliensense-nxs`.
 3. Power-cycle the device.
 4. Run `nxs -t i2c -b <bus> -a <door> run check`, with the door's bus and address.
 5. Run the same with `--json` to keep the record.
@@ -770,7 +780,7 @@ The maker chooses a capacity of 256 rows and three regions. The device serves th
 ```
 0x0000  c4 02 01 00 02 00 00 00 00 00 00 00 00 00 00 00
 0x0010  09 00 09 00 00 01 01 03 03 00 00 00 00 00 00 01
-0x0020  00 00 00 00 00 00 01 03 00 00 0c 0b 00 00 00 00
+0x0020  00 00 00 00 00 00 01 04 00 00 0c 0b 00 00 00 00
 0x0030  00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
 …
 0x0080  01 01 00 10 00 14 00 00 02 00 00 80 00 80 00 00
@@ -779,7 +789,7 @@ The maker chooses a capacity of 256 rows and three regions. The device serves th
 
 `DOOR` 2, since a host kernel driver owns the door. `STATE` 1, `RUN_MS` 9, nothing staged. `PARAM_COUNT` 9 and `ROW_CAPACITY` 256 at `0x0012` and `0x0014`, one personality, three regions, `MODULE_KIND` 3, the FIXED class.
 
-`RELEASE` `01 03 00 00`, `DESC_SIZE` `0c 0b 00 00`, `DESC_PAGE` 0. The table at `0x0080` lists `CELLS` at `0x1000` of 5120 bytes, `DESCRIPTION` at `0x8000` of 32768 bytes and `DEVICE` at `0x6000` of 1024 bytes. Only `CELLS` takes writes, its `STAGED` array.
+`RELEASE` `01 04 00 00`, `DESC_SIZE` `0c 0b 00 00`, `DESC_PAGE` 0. The table at `0x0080` lists `CELLS` at `0x1000` of 5120 bytes, `DESCRIPTION` at `0x8000` of 32768 bytes and `DEVICE` at `0x6000` of 1024 bytes. Only `CELLS` takes writes, its `STAGED` array.
 
 The ROM carries every byte of this dump but the state, the version and the serial. The device paints the mode, the stream state and its part in the rows' `LIVE` cells.
 
