@@ -22,13 +22,15 @@ const base = process.env.DOCS_BASE ?? (isGitHubActions ? `/${repositoryName}` : 
 export default defineConfig({
 	site: `https://${repositoryOwner}.github.io`,
 	base: base || '/',
-	// The two personality documents keep resolving at their earlier addresses.
-	// A destination carries the base path, since the redirect page's address
-	// is written as given.
-	redirects: {
-		'/reference/nxs-driver-development/': `${base}/reference/nxs-click-personalities/`,
-		'/reference/nxs-cam-descriptors/': `${base}/reference/nxs-cam-personalities/`,
-	},
+	// The two personality documents keep resolving at their earlier addresses,
+	// in the current docs and in each version's folder. A destination carries
+	// the base path, since the redirect page's address is written as given.
+	redirects: Object.fromEntries(
+		['', ...versions.map(({ slug }) => `/${slug}`)].flatMap((version) => [
+			[`${version}/reference/nxs-driver-development/`, `${base}${version}/reference/nxs-click-personalities/`],
+			[`${version}/reference/nxs-cam-descriptors/`, `${base}${version}/reference/nxs-cam-personalities/`],
+		]),
+	),
 	integrations: [
 		// The released documents carry their diagrams as D2 fences (the mirror
 		// expands each source in place); the build renders them with the D2
