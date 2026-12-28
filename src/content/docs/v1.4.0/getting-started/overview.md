@@ -14,7 +14,7 @@ An NXS Hub brings two GMSL camera links into a host over MIPI CSI-2. A camera ri
 Working with NXS takes three pieces:
 
 1. An NXS Pod, with a sensor on its mikroBUS socket or a camera on its MIPI connector. The hardware section covers connectors, power and ratings.
-2. A host that reaches the pod. A Jetson, a Modalix, an embedded Linux board or a development machine with a serial or CAN adapter serves.
+2. A host that reaches the pod. A Jetson, a Modalix, an embedded Linux board or a Linux development machine with a serial or CAN adapter serves.
 3. The `nxs` host tool. It composes a declared rig, describes a node, runs a node's programs and sets its parameters.
 
 ## Typical workflow
