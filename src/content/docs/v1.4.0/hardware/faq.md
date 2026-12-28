@@ -37,21 +37,20 @@ Yes. The two functions are independent: the video path is hardware serialization
 
 ### What do I need on the robot/host side — is anything else required?
 
-That depends on which connector your robot or host computer has. Three cases:
+That depends on what you want on the host and which connector it has:
 
-* **Your robot has a GMSL connector (deserializer):** connect NXS directly over the coax. You get **both video and sensor data** on that single cable — no extra units, no additional hardware.
+* **Your robot has a GMSL input of its own (deserializer):** the released software does not drive it. It programs one deserializer, the MAX96792A on the **NXS Hub**, so for video you need the Hub. To use your own deserializer, you write and test a package of your own with the program and the laws of its chip, as the [Cam Personality Reference](../../reference/nxs-cam-personalities/) describes in §2.1. The sensor data needs no deserializer: it reaches your host over CAN-FD or UART.
 * **Your robot has only a CAN connector:** connect NXS over CAN-FD. Video cannot travel over CAN, but **sensor data** is delivered in full — SI-unit samples, microsecond timestamps, multi-node addressing. The NXS board carries its CAN-FD transceiver, so the NXS side needs no extra hardware; your host needs its own CAN-FD interface. (The transceiver requirement in the Integration & Operation Manual addresses carrier designers integrating the bare co-processor module — the NXS board is such a carrier and satisfies it.)
 * **Your robot has only a UART port:** connect UART-to-UART (Cyphal/serial, 460800 baud). Same as CAN — **sensor data only, no video**. No extra hardware needed.
-* **You want video but have no GMSL on the host:** you need the **NXS Hub** — a separate device that sits between your NXS nodes and the host computer. The Hub:
-  * **Aggregates multiple GMSL streams** from NXS nodes and forwards the data to the host over MIPI.
+* **You want video:** you need the **NXS Hub** — a separate device that sits between your NXS nodes and the host computer. The Hub:
+  * **Takes two GMSL links** from NXS nodes and forwards both streams to the host over MIPI CSI-2.
   * **Supplies power** to the link (Power-over-Coax for the connected nodes).
-  * **Protects the GMSL line from overvoltage**, keeping both your NXS nodes and your host hardware safe from electrical faults on the cable run.
 
-One Hub serves two NXS nodes (dual GMSL inputs); you need one per host, not one per sensor.
+One Hub serves two NXS nodes and takes one camera connector of the host. A Jetson Orin Nano developer kit has two camera connectors, so it takes up to two Hubs with four NXS nodes.
 
 ### Can a Jetson or Raspberry Pi use NXS without the Hub?
 
-Yes, for everything except video. Over CAN-FD (a Jetson's built-in CAN controller, a USB-CAN adapter on either host, or a CAN HAT on a Raspberry Pi) or UART, a single NXS board delivers the complete sensor feature set: SI-unit streams, driver upload, calibration, commissioning, and firmware update. The I²C register map is not available without the link — it is reached through the GMSL side-channel, so it arrives with the Hub. The camera path is GMSL and terminates in a deserializer, so a host with no GMSL input has no video path — that is what the Hub (or a carrier's own GMSL deserializer input, per the previous question) provides.
+Yes, for everything except video. Over CAN-FD (a Jetson's built-in CAN controller with a CAN transceiver, a USB-CAN adapter on either host, or a CAN HAT on a Raspberry Pi, each one that runs CAN FD at 1 and 4 Mbit/s) or UART, a single NXS board delivers the complete sensor feature set: SI-unit streams, driver upload, calibration, commissioning, and firmware update. The host needs 64-bit Linux with glibc 2.35 or newer. The [Device Reference](../../reference/nxs-device-reference/) lists the supported hosts in §3, and a Raspberry Pi is not among them. The I²C register map is not available without the link — it is reached through the GMSL side-channel, so it arrives with the Hub. The camera path is GMSL and terminates in a deserializer, so the video needs the Hub.
 
 ### Is NXS a development tool or production-ready?
 
@@ -63,13 +62,13 @@ NXS is an evaluation and prototyping module. It is **not** certified for safety-
 
 ### Which sensors work out of the box?
 
-Eight sensor families ship with validated drivers, including the `iam20680` 6-axis IMU, the `ms5611` barometer/altimeter (Altitude 6 Click), and the `fxos8700` 6DOF eCompass (6DOF IMU 3 Click). The full validated-driver list is the supported-sensors table in the [Device Reference](../../reference/nxs-device-reference/).
+Eight sensor families ship with validated drivers, which the tool and the reference call click personalities, including the `iam20680` 6-axis IMU, the `ms5611` barometer/altimeter (Altitude 6 Click), and the `fxos8700` 6DOF eCompass (6DOF IMU 3 Click). The full validated-driver list is the supported-sensors table in the [Device Reference](../../reference/nxs-device-reference/).
 
 ### What about a Click board that isn't on the list?
 
-For any other mikroBUS Click sensor on I²C, SPI, UART, AN, or PWM, the **`nxs-generate-sensor-driver` skill generates the driver** — it ships in the SDK and runs in a coding agent. A driver is authored as a small Python class, compiled to a portable NXS image on your host, and uploaded to the device — the sensor's datasheet becomes the code. The device firmware itself is never rebuilt.
+For any other mikroBUS Click sensor on I²C, SPI, UART, AN, or PWM, the **`nxs-generate-personality` skill generates the driver** — it ships in the SDK and runs in a coding agent. A driver is authored as a small Python class, compiled to a portable NXS image on your host, and uploaded to the device — the sensor's datasheet becomes the code. The device firmware itself is never rebuilt.
 
-In practice the loop is: hand the sensor's datasheet to the skill, seat the board, `nxs upload` the generated driver, and `nxs stream` decoded SI samples — then read or adjust the driver class directly if a register or scale needs a correction; each iteration is an upload, not a rebuild. The compiler refuses anything it cannot compile faithfully, so a driver that uploads is one whose register traffic matches its source.
+In practice the loop is: hand the sensor's datasheet to the skill, seat the board, upload the generated driver with `nxs run upload <file>`, and read decoded SI samples with `nxs run view` — then read or adjust the driver class directly if a register or scale needs a correction; each iteration is an upload, not a rebuild. Compare the first samples with the sensor's datasheet, on both sides of every `if` in the driver: the compiler does not refuse every mistake in a calculation.
 
 ### Do I need to write firmware?
 
@@ -77,7 +76,7 @@ No. The driver is not compiled into firmware. The on-device virtual machine prob
 
 ### Can I swap a sensor without recompiling anything?
 
-Yes — pull one Click board, seat the next one, upload the matching driver image with the `nxs` tool. No recompile of device firmware.
+Yes. Take the power off the NXS node, change the Click board, power it up and upload the matching driver image with the `nxs` tool. No recompile of device firmware.
 
 ### In what units do I get my data?
 
@@ -89,7 +88,7 @@ Up to 250 Hz sustained over the serial link. Cyphal/CAN-FD runs 1 Mbit/s arbitra
 
 ### Does NXS work with ROS 2?
 
-Yes. NXS publishes as a Cyphal node over CAN-FD or serial, and the `nxs` host tool bridges that output to ROS 2 topics on your host platform. Pre-built ROS 2 nodes publish microsecond-timestamped topics.
+Yes. The `nxs` host tool bridges the samples of an NXS node to standard ROS 2 topics, over I²C through the NXS Hub, over CAN-FD or over serial. The samples carry timestamps in microseconds.
 
 ### What if I don't use ROS 2?
 
@@ -106,7 +105,7 @@ A single cross-transport host CLI (and Python SDK, `NxsClient`) that drives ever
 
 ### Where do I get the `nxs` tool and the SDK?
 
-The `nxs` wheel is published with each firmware release in the [`aliensense/nxs`](https://github.com/aliensense/nxs) repository; one wheel covers the CLI, the Python SDK, and every transport, and the repository carries the `nxs-generate-sensor-driver` skill under `skills/`. Install the wheel with pip or uv and make first contact with `nxs probe` — [Getting Started](../../getting-started/install/) walks through it.
+The package is `aliensense-nxs` on PyPI. It carries the CLI and the Python SDK. On the host, `nxs install` then adds the library that reaches an NXS node, and the shipped drivers. The [`aliensense/nxs`](https://github.com/aliensense/nxs) repository carries the SDK and the `nxs-generate-personality` skill under `skills/`. First contact is `nxs describe`, and [Getting Started](../../getting-started/install/) walks through it.
 
 ### Can I run multiple NXS nodes on one bus?
 
