@@ -10,17 +10,17 @@ Requires Python ≥ 3.10. The base install covers I²C and serial; the
 Cyphal DSDL ships vendored in the wheel, so the install is
 self-contained.
 
-With **uv** (native device access; the only option on macOS, where Docker
-cannot reach USB):
+With **uv**, on a Linux machine with glibc 2.35 or newer, x86_64 or aarch64.
+On macOS and Windows the package has no library to reach a unit:
 
 ```sh
-uv tool install 'nxs[cyphal]'      # omit [cyphal] for an I2C-only install
+uv tool install 'aliensense-nxs[cyphal]==1.1.0'      # omit [cyphal] for an I2C-only install
 ```
 
 With **pip**, from a release wheel:
 
 ```sh
-python3 -m pip install 'nxs-<version>-py3-none-any.whl[cyphal]'
+python3 -m pip install './aliensense_nxs-<version>-py3-none-manylinux_2_35_aarch64.whl[cyphal]'
 ```
 
 Verify:

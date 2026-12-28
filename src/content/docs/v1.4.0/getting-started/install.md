@@ -5,7 +5,7 @@ sidebar:
 slug: v1.4.0/getting-started/install
 ---
 
-The host tool needs Python 3.10 or later. Its package on PyPI is `aliensense-nxs`, and the command it installs is `nxs`. The base install covers I2C, Cyphal/serial and Cyphal/CAN.
+The host tool needs Python 3.10 or later. Its package on PyPI is `aliensense-nxs`, and the command it installs is `nxs`. It reaches an NXS Pod over I2C, Cyphal/serial and Cyphal/CAN once `nxs install` has added the library for it.
 
 ## On a camera host
 
@@ -31,13 +31,16 @@ The [Integration & Operation Manual](../../reference/nxs-integration-manual/) ca
 
 ## On a development machine
 
-With `uv`, on macOS, Linux or Windows:
+With `uv`, on a Linux machine with glibc 2.35 or later, x86_64 or aarch64, such as Ubuntu 22.04:
 
 ```sh
 uv tool install 'aliensense-nxs[cyphal]'
+nxs install personality pod iam20680
 ```
 
-The `cyphal` extra adds the serial port autodetect. Leave it out for an I2C-only install.
+`nxs install` adds the library that reaches an NXS Pod, and the Click personalities you name. With no name it installs every node of the release. The `cyphal` extra adds the serial port autodetect. Leave it out for an I2C-only install.
+
+On macOS and Windows the package has no such library, so the tool reaches no NXS Pod there.
 
 ## First contact
 
@@ -51,6 +54,6 @@ nxs run view
 
 `describe` reads what the pod serves. `run upload` compiles a shipped personality and loads it into the pod. `run view` prints live samples in SI units, decoded from the pod's own description of its fields.
 
-With no node named, `run` addresses the pod that the transport flags reach. The default transport is I2C on a Linux host and Cyphal/serial on macOS or Windows. The flags `-t`, `-b` and `-p` choose the transport, the I2C bus and the port for one command.
+With no node named, `run` addresses the pod that the transport flags reach. The default transport is I2C. The flags `-t`, `-b` and `-p` choose the transport, the I2C bus and the port for one command.
 
 A camera rig is declared in one `suite.yaml` and brought up by `nxs compose`. The manual's Suite provisioning chapter covers it, and the [WireSolver guide](../../guides/wiresolver/) explains the model.
