@@ -1081,7 +1081,7 @@ The wheel is built from the product source tree with `python3 -m build --wheel` 
 
 Global options:
 
-* `-t {i2c,cyphal-serial,cyphal-can}`: default `$NXS_TRANSPORT`, else I²C on Linux / Cyphal/serial on macOS, Windows.
+* `-t {i2c,cyphal-serial,cyphal-can}`: default `$NXS_TRANSPORT`, else I²C on Linux and Cyphal/serial on macOS.
 * `-b BUS`: default `$NXS_BUS`, else the one i2c unit suite.yaml declares, else the single unit answering on the platform's camera buses. Several units refuse by name.
 * `-a ADDR`: default `0x30`.
 * `-p PORT`: `$NXS_PORT`, the serial device, auto-detected when omitted.
