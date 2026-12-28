@@ -1,7 +1,7 @@
 ---
 title: WireSolver
 sidebar:
-  order: 1
+  order: 2
 slug: v1.4.0/guides/wiresolver
 ---
 

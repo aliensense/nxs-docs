@@ -104,6 +104,7 @@ describe finds the declaration in tune.
 
 ## Next steps
 
+* Let an agent on the host set up a whole robot from your words: [Set up a robot with an AI agent](../robot-with-an-agent/).
 * Bring up two cameras and two sensors on the NXS Hub from a chat: [Multi-sensor dashboard with an AI agent](../multi-sensor-dashboard-mcp/).
 * Run the same steps by hand: [Getting started with the NXS Pod](../unboxing/).
 * Read the cause of a line `nxs` prints, and the command that follows it: [Troubleshooting](../../reference/nxs-integration-manual/#6-troubleshooting).

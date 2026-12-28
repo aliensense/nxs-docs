@@ -6,7 +6,9 @@ sidebar:
 
 Read [WireSolver](wiresolver/) for the model every guide runs. Then start with [Choosing a host and a rig](getting-started/). Set up your host with the [NVIDIA Jetson deployment guide](deploy-jetson/) or the [SiMa.ai Modalix deployment guide](deploy-modalix/).
 
-Then build a rig. The commands are the same on both hosts, and a step that is one host's says so:
+To hand the rig to an AI agent, give it [Set up a robot with an AI agent](robot-with-an-agent/): one page, and your robot in your own words.
+
+To build it yourself, take a guide. The commands are the same on both hosts, and a step that is one host's says so:
 
 - [Getting started with the NXS Pod](unboxing/): connect the NXS Hub and your first NXS Pod, read its sensor, and declare the rig.
 - [Multi-sensor dashboard on ROS 2](multi-sensor-dashboard/): two cameras and two sensors on one NXS Hub, frame-synced, on one Foxglove time axis.

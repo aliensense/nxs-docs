@@ -114,6 +114,7 @@ The next boot brings the port back, and so does the `up` tool.
 
 ## Next steps
 
+* Let an agent on the host set up a whole robot from your words: [Set up a robot with an AI agent](../robot-with-an-agent/).
 * Write a click personality for a Click that `nxs` does not know yet, with the agent's help: [Custom click personality with an AI agent](../custom-sensor-mcp/).
 * Run the same steps by hand in a terminal: [Multi-sensor dashboard on ROS 2](../multi-sensor-dashboard/).
 * Read the cause of a line `nxs` prints, and the command that follows it: [Troubleshooting](../../reference/nxs-integration-manual/#6-troubleshooting).

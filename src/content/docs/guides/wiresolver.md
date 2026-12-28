@@ -1,7 +1,7 @@
 ---
 title: "WireSolver"
 sidebar:
-  order: 1
+  order: 2
 ---
 
 WireSolver is the model of the NXS software. You declare a rig in one file, `suite.yaml`, as blocks and the connections between their ports. The solver settles each physical connection from both ends and the blocks' laws, and the executor runs the result. The tool is `nxs`. This page shows the model on four rigs, each one change away from the one before.

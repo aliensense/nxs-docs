@@ -4,6 +4,7 @@
 
 ## Guides
 
+- [Set up a robot with an AI agent](https://aliensense.github.io/nxs-docs/guides/robot-with-an-agent/): Your agent reads this page and sets up your robot on a Jetson or a SiMa.ai Modalix.
 - [WireSolver](https://aliensense.github.io/nxs-docs/guides/wiresolver/): WireSolver is the model of the NXS software.
 - [Guides](https://aliensense.github.io/nxs-docs/guides/): Read WireSolver for the model every guide runs.
 - [Choosing a host and a rig](https://aliensense.github.io/nxs-docs/guides/getting-started/): Pick your host and the rig you build first.
