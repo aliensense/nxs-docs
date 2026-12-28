@@ -125,7 +125,7 @@ connections:
     - nxs-pod-cam1-a.head
 ```
 
-The `type` is the sensor's compatible, as the check's `bench proof` line names it. `mycam` runs for it, since the personality you installed takes the shipped `imx335`'s place for this sensor. Draw link A's frames into the `ros2` node:
+The `type` is the sensor's compatible, as the check's `bench proof` line names it. `mycam` runs for it, since the personality you installed takes the shipped `imx335`'s place for this sensor. If the file names a Click that your camera NXS Pod does not carry, delete it as step 4 of [Getting started with the NXS Pod](../unboxing/#4-declare-and-compose) shows. Draw link A's frames into the `ros2` node:
 
 ```sh title="On your Jetson"
 nxs generate --draw
