@@ -137,6 +137,16 @@ On a SiMa.ai Modalix the host's line reads `type: modalix`, since `nxs install` 
 
 The first key, `nxs`, names the release the file is written for. Each link's chain runs from the NXS Hub through the serializer and the NXS Pod to the camera. The `gain` connection gives the pair one gain. The last connections draw the topics. Each link's frames feed the `ros2` node and a JPEG encoder, whose output feeds the `ros2` node too. Each NXS Pod's samples feed the `ros2` node, and a connection you leave out gives no topic.
 
+:::note[Another rig on a SiMa.ai Modalix]
+On a Modalix `nxs generate` ends with `nxs host: no capture modes for cam0` and writes no declaration. Keep the copied profile there and edit it to your rig. If the NXS Pod on link A carries no Click, delete these three entries from `/etc/aliensense/suite.yaml`, each with the lines under it:
+
+* The node `click-nxs-pod-cam1-a`.
+* The connection `click-nxs-pod-cam1-a.mikrobus`.
+* The connection `nxs-pod-cam1-a.samples`.
+
+The entries of link B read `cam1-b` in place of `cam1-a`.
+:::
+
 If your NXS Pods carry no Clicks, or your rig changed since you declared it, declare what answers in place of the profile. `nxs generate` keeps a declaration it finds, so move yours aside first:
 
 ```sh
@@ -151,7 +161,7 @@ wrote /etc/aliensense/suite.yaml (8 node(s)); next: nxs compose
 
 The last line names the declaration it wrote and counts its nodes. `hardware.yaml` beside it holds what answered. Your file then declares those two NXS Pods and no Click. It draws each link's topics as the profile draws them.
 
-If you swapped a camera head, `nxs generate` tries the shipped cam personalities on it. It names the head when a probe identifies it, and says so when none can.
+If you swapped a camera head, `nxs generate` does not name the new one, and the camera's type stays yours to declare.
 
 Check the file against your hardware:
 

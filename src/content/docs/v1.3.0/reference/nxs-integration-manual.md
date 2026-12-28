@@ -909,6 +909,14 @@ nxs <nxs-pod> run identify
 
 `generate` scans every camera port and the bare buses, writes `hardware.yaml` on every run, and seeds `suite.yaml` only when there is none. On a camera port it reads the NXS Hub, each of its links through the root its owner holds, and the NXS Pod riding it. A link the NXS Hub reports unlocked is `link not locked, nothing behind it`. The scan opens no window: it reads each NXS Pod at the alias its link takes, so each NXS Pod is named on its link. The first file holds what is connected.
 
+On a SiMa Modalix whose declaration leaves a camera connector free, `generate` ends with `nxs host: no capture modes for <port>` and exit 1. It ends so without a declaration too, and it writes neither file. Copy a rig profile in its place:
+
+```sh
+cp /opt/aliensense/profiles/pod-with-click.yaml /etc/aliensense/suite.yaml
+```
+
+Edit the copy to the rig, then run `nxs compose`. `nxs install` has typed the profile's host as `modalix` already. Leave each camera node its `mode`, since a Modalix takes RAW10 alone. `nxs generate --freeze` and `nxs generate --draw` run there.
+
 The seed is written in the form below, by the writer `nxs generate --freeze` uses too. It declares each node that answered: the NXS Hub, each link's identified head and its NXS Pod, and the personality each NXS Pod runs. A port's mode, rate and sync come from what its root runs, a link's mode and rate only from a run of the seeded camera. A node takes its name from its place, `nxs-hub-cam0` for the NXS Hub on `cam0` and `camera-cam0-a` for the head on link A. An NXS Pod is `nxs-pod-cam0-a`, an NXS Pod on a bus behind no link `nxs-pod-<bus>-<address>` as `nxs-pod-i2c-cam0-30`, and an NXS Pod's click `click-<nxs-pod>`. The seed states no bus where the host resolves the connector's name to it, and no port where nothing answered.
 
 Every I²C address the seed states is in hex as the tool's lines name it (`address: 0x36`). The seed is drawn to its topics as `nxs generate --draw` draws a file (below). An existing declaration is never touched.
@@ -967,7 +975,7 @@ A connector that holds a declared node names the declaration, as above. Rows tha
 nxs-module-cam1: describes the streams of cam1 and runs its own graph; compose sends it nothing
 ```
 
-Against a kept declaration, `generate` compares each head it named with the type of that link's camera node. A probe, an identity register or a trial names a head. A head the declaration types otherwise ends the run on its fact and its edit, in place of `next: nxs compose`:
+Against a kept declaration, `generate` compares each head it named with the type of that link's camera node. A probe or an identity register names a head. A head the declaration types otherwise ends the run on its fact and its edit, in place of `next: nxs compose`:
 
 ```
 cam0/A: MISMATCH: declared framos,imx335, answers as framos,imx900
@@ -998,19 +1006,17 @@ A link's head is seeded as `hardware.yaml` records it. An NXS Pod that holds the
 
 `generate` holds every camera bus from its probe to its last trial, so no bring-up of `nxsd` lands between its reads. It waits up to 20 s for a hold `nxsd` keeps, and `nxsd` waits for its hold in turn. Past the wait it exits with `nxsd (pid 9590) holds every camera bus (<port>) — wait for it`.
 
-An NXS Pod's camera door serves the verdict of its personality's probe, and the NXS Pod's personality names its head only while that probe agrees. A head the door's personality disowns, `mismatch`, is named by trial, `cam0/B: the head is not its personality's (its probe mismatched); trying the shipped cam personalities`. A verdict the last run recorded starts the trial the same way, with no refusal of `nxsd`'s recorded.
-
-Each shipped cam personality the NXS Hub serves, the NXS Pod's own aside, runs on the NXS Pod in turn. The camera the declaration names runs first, then the `id` and `signature` ones. The first whose probe identifies the head or finds it consistent names it. A `presence` one runs last, and a head it finds answering is a guess, `framos,imx335: answers; a guess, its probe cannot identify a head` under the trial's line. The trial reaches an NXS Pod at the alias its link takes, never at the address every NXS Pod straps.
+An NXS Pod's camera door serves the verdict of its personality's probe, and the NXS Pod's personality names its head only while that probe agrees. `generate` does not name a head the door's personality disowns, `mismatch`, and the camera keeps its declared type.
 
 A camera seeded on a presence probe carries `# unverified: the personality cannot identify its head` on its `type` line. Such a node is a guess to check against the head before `nxs compose`.
 
 Beside a running `nxsd`, `generate` asks it which ports it brings up before it scans. While one is bringing up, the report's first line names it, `cam0: nxsd is bringing the port up, waiting for its verdict`, and `generate` waits up to 20 s for it. A port that runs is read as it runs, with no window opened. Its running link's NXS Pod stays at its alias, and its camera node streams on. While `nxsd` defers the port beside a GStreamer pipeline, `generate` refuses at once in the pipeline's line, exit 1. A port `nxsd` refused waits out the scan behind the bus hold, and `nxsd` takes it back after.
 
-A declared link the scan finds not locked is tried on its own. The trial runs the declared head's reset and join on that link alone, which locks it again. It then tries the shipped cam personalities, unless the declared head names itself or answers its presence probe. A head its presence probe answers, and a link that does not lock again, is seeded with its declared head and the unverified comment. The line of such a link reads `cam1/B: the link did not lock again after its head reset and join; the declared head is seeded unverified`.
+A declared link the scan finds not locked is seeded with its declared head and the unverified comment. The line of such a link reads `cam1/B: the link did not lock again after its head reset and join; the declared head is seeded unverified`.
 
-The report keeps the NXS Hub's line of the link, `B: link not locked`. A link locked again says so, `cam1/B: the link locked again after its head reset and join`. A link no declaration names reads `link not locked, nothing behind it` and is not tried.
+The report keeps the NXS Hub's line of the link, `B: link not locked`. A link no declaration names reads `link not locked, nothing behind it`.
 
-The trial's reason follows that line, the join's refusal, `  join: the NXS Pod at 0x34 does not serve its camera socket`. A candidate that did not run names its reason the same way. A head no candidate names keeps its declared head with the same comment, after `cam1/B: no shipped cam personality names the head; declare it`.
+A head no candidate names keeps its declared head with the same comment, after `cam1/B: no shipped cam personality names the head; declare it`.
 
 An NXS Pod on a bare bus that runs nothing is named by trial. Every personality the tool knows is uploaded in turn. The one whose sensor answers stays running from RAM and seeds a click node on that NXS Pod. An NXS Pod that holds a cam personality is a camera NXS Pod and gets no trial, `i2c /dev/i2c-cam0@0x32: holds the cam personality framos,imx335; no click personality is tried`.
 
@@ -1018,7 +1024,7 @@ An NXS Pod behind an NXS Hub's link is seeded with the personality it reports ru
 
 The head follows the same law. A seed whose scan named no head declares the head empty. The first `compose` then clears a cam personality the store holds there.
 
-`--dry-run` scans and reports without writing, an NXS Pod's store included. It tries no head and no silent NXS Pod, since a trial uploads a personality and joins the link. Each head a run would try is named on its line, `cam0/A: the head is not its personality's (nxsd refused it); a run tries the shipped cam personalities`. A declared link that is down is locked again first by its declared head's reset and join. Its line says so, `cam0/A: the link is down; a run locks it again by its declared head's reset and join, and tries the shipped cam personalities only where that names nothing`.
+`--dry-run` scans and reports without writing, an NXS Pod's store included. It tries no head and no silent NXS Pod, since a trial uploads a personality and joins the link. Each head a run would try is named on its line, `cam0/A: the head is not its personality's (nxsd refused it); a run tries the shipped cam personalities`. A declared link that is down has its line too, `cam0/A: the link is down; a run locks it again by its declared head's reset and join, and tries the shipped cam personalities only where that names nothing`.
 
 `hardware.yaml` holds what answered. An NXS Hub that the carrier defaults or the platform name is reported on one line when it does not answer. It is left out of the file: `NXS Hub … @0x6A does not answer and is not written (check its power and cabling, then generate again)`. `--json` prints the scan as data, each root with its nodes and each node with whether it answered. Each line of the report is a finding, and the document says whether the file was written.
 
@@ -2721,6 +2727,7 @@ Where a row says to check a coax, a cable or a camera head, take out both power 
 | `… is bound to a kernel driver that does not serve this device` | the camera door's driver reads no map it serves there, of another release or no door at all | `nxs describe <port>` |
 | `… reads BUSY with no commit of this host in flight` | a run outlasted its painted bound, or a controller outside this host commits on the NXS Pod. Every commit of this host is ordered, so a retry changes nothing | `nxs describe <port>` |
 | `… stayed busy past its painted bound` | the NXS Pod's run outlasted the bound its commit painted | `nxs describe <port>` |
+| `nxs host: no capture modes for <port>: …` from `generate` on a SiMa Modalix | no declaration stands, or it leaves a camera connector free | copy a rig profile to `/etc/aliensense/suite.yaml` and edit it to the rig (§5.1), then `nxs compose` |
 | `no declaration at /etc/aliensense/suite.yaml` | nothing is declared | `nxs generate`, or copy a rig profile there |
 | `nxsd keeps running the build it started with (<running> -> <this>), and compose restarts it only with a declaration` under the line above | `nxsd` still runs the build installed before, since a compose without a declaration activates nothing | `sudo systemctl restart nxsd`, or declare the rig and run `nxs compose` |
 | `<port>: another run holds the port's bus past the wait, and compose sent no reload` from `compose` | a run held the port's bus past the wait of the port's mark, and the generation that runs stays current | `nxs describe <port>`, then `nxs compose` |
@@ -2778,7 +2785,7 @@ Where a row says to check a coax, a cable or a camera head, take out both power 
 | `link <link>: <sensor> declared but its identity register did not answer`, or `MISMATCH: declared <sensor>, answers as <other>` | the head is not the declared sensor | check the head, or set the camera node's `type` |
 | `<port>/<link>: down (its join failed 3 times at step <n> (<step>): <fact>, errno <name> (<n>)), parked: nxs up <port>` from `describe` or the `nxsd` journal | the link locks, and its join failed three times in a row at one step with one errno. The executor and `nxsd` park the link, and the port runs on its other links | mend what the fact names, such as an NXS Pod that serves no settled description, then `nxs up <port>`. A replug of the link joins it again too |
 | `<port>/<link>: down (no head answers on NXS Pod <name> (<sensor>)), parked: nxs up <port>` from `describe` or the `nxsd` journal | the link locks, and its head answered none of three joins. `nxsd` parks the link. Its NXS Pod's Click publishes on | check the cable and power on the link, then `nxs up <port>` |
-| `<port>/<link>: parked (declared <sensor>)` from `describe`, or `gmsl.<link>: parked, <cause>` in the `nxsd` journal, its cause naming `<block>: the head is another part than <personality>` | the head's probe reads another part than its cam personality's. A bare head is named `<port>/<link>`. The executor parks the link, and the port runs on its other links | `nxs generate`, which tries the shipped cam personalities on the head, or the camera node's `type`, then `nxs compose` |
+| `<port>/<link>: parked (declared <sensor>)` from `describe`, or `gmsl.<link>: parked, <cause>` in the `nxsd` journal, its cause naming `<block>: the head is another part than <personality>` | the head's probe reads another part than its cam personality's. A bare head is named `<port>/<link>`. The executor parks the link, and the port runs on its other links | the camera node's `type`, then `nxs compose` |
 | `link <link> SEN: camera door @0x33 …; its rows are not <sensor>'s` from `describe` | the camera door of the NXS Pod behind the NXS Hub serves another personality's rows | `nxs compose`, which brings the NXS Pod to the declared personality |
 | `<port>: reboot needed` after `<port>: <files> hold another boot table than the generation's` | the boot table lacked a declared mode, a lane count or an NXS Pod's node at its camera door. Or a change of the declared rate or bit depth moved its rows. `compose` installed the overlay | reboot, then the same command |
 | `<port>: reboot needed` on a SiMa Modalix, once its overlays are in both boot slots | this boot wrote the port's overlay or U-Boot's `dtbos`, so the booted tree is the one before it. `nxsd` waits for the reboot | reboot, then the same command |

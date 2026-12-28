@@ -82,6 +82,16 @@ These are your first samples, in metres per second squared, tesla and degrees Ce
 
 ## 4. Declare and compose
 
+:::note[On a SiMa.ai Modalix, copy the rig profile]
+On a Modalix `nxs generate` ends with `nxs host: no capture modes for cam0` and writes no declaration. Copy this guide's rig profile in its place:
+
+```sh
+cp /opt/aliensense/profiles/pod-with-click.yaml /etc/aliensense/suite.yaml
+```
+
+With the NXS Hub on CAM0, run `sed -i 's/cam1/cam0/g' /etc/aliensense/suite.yaml` after the copy. Go on where this step prints the declaration. Your file differs from the printed one, and both are right. It begins with three comment lines, sets the NXS Hub's `csi_lanes` to 2 and states no `serial`.
+:::
+
 ```sh
 nxs generate
 ```

@@ -263,6 +263,8 @@ Nothing rolls back by itself. A rollback whose schedules fail reports the refusa
 
 A declared NXS Hub that does not answer is a finding in step 4: `cam1: the NXS Hub does not answer at 0x6a`, with the power and cabling check as the alternative. A type nothing installed describes is refused when the declaration loads, with `nxs install <name>`, `nxs describe <type>` and `nxs install <directory>` among the alternatives.
 
+On a SiMa Modalix whose declaration leaves a camera connector free, `generate` answers `nxs host: no capture modes for <port>` and writes nothing. Without a declaration it answers the same. Copy a rig profile at the terminal in its place ([Integration & Operation Manual §5.1](../nxs-integration-manual/)).
+
 ## 5. Safety and limits
 
 * **Refusals are results.** `set` with `values: {"fps": "500"}` on a camera answers `link A: 500 fps is outside 1920x1080 RAW10's 19.58–154.13 fps (the datasheet frame law's range with 1 camera on 2 CSI lanes, its floor set by host.cam0_frame_gap)` on a Jetson. It names the rates at the ends, `fps 154` and `fps 19.58`, as its alternatives. The agent asks for a rate inside the range. Retrying 500 gets the same answer. A rate inside the range that the rig does not deliver is refused the same way, after `up` or `set` counts two seconds of frames. The answer is `cam0: 60 fps asked, 58.1 delivered on A, 57.9 on B`, naming the whole rate at or under the lowest.
