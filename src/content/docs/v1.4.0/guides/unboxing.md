@@ -38,7 +38,7 @@ The NXS Pod's green LED tells you what the Click does. Its first flash comes whi
 |---|---|---|
 | Two flashes a second | The personality in the NXS Pod's `CLICK` socket found the Click and is measuring | Go on |
 | One flash a second that never turns into two | No personality runs | Upload the shipped one with `nxs run upload fxos8700`. Step 4's `nxs compose` saves it in the NXS Pod's store |
-| Four fast blinks a second | The sensor does not answer, almost always because the Click is not fully seated | Push the Click down, and the NXS Pod recovers by itself |
+| Four fast blinks a second | The sensor does not answer. The Click is not fully seated, or it is not an FXOS8700 | Push the Click down, and the NXS Pod recovers by itself. For another Click, go on to step 4, which names it |
 
 ## 2. Find the NXS Pod
 
@@ -144,6 +144,27 @@ connections:
 ```
 
 On a Modalix the host node's `type` reads `modalix`. The first key, `nxs`, names the release the file is written for. The `ros2` node publishes what the file draws into it. The last connection feeds your NXS Pod's samples into it, so `nxsd` publishes them on ROS 2 topics. A topic the file does not draw is not published.
+
+:::note[Another Click, no Click, or a camera]
+The rig profile names the FXOS8700. `nxs generate` names the Click whose personality your NXS Pod holds, and a new NXS Pod holds the one it left the factory with. Neither knows what you plugged in. So compare the file with your hardware, and correct it in an editor before you apply it.
+
+- **Another Click.** Set the `type` of `click-nxs-pod-cam1-a` to its personality, such as `iam20680`. The [Device Reference](../../reference/nxs-device-reference/#4-shipped-personalities) lists them in §4.
+- **No Click.** Delete the node `click-nxs-pod-cam1-a` and the connections `click-nxs-pod-cam1-a.mikrobus` and `nxs-pod-cam1-a.samples`, each with the lines under it. With no camera either, delete the node `ros2` too.
+- **A camera on the NXS Pod.** A new NXS Pod holds no camera's personality, so the file names no camera. Add its node under `nodes` and its connection under `connections`, here for an IMX900. An IMX335 is `framos,imx335`.
+
+```yaml
+nodes:
+  camera-cam1-a:
+    type: framos,imx900
+connections:
+  camera-cam1-a.csi:
+  - nxs-pod-cam1-a.head
+```
+
+Then draw the camera's topics into the file with `nxs generate --draw`. With a camera declared, `nxs compose` may print `reboot needed`: reboot, and run it again.
+
+`nxs compose --dry-run` reads your file and changes nothing.
+:::
 
 Apply the file. `nxs compose` records it as a generation and hands that to `nxsd`. It asks for your password once per root step:
 

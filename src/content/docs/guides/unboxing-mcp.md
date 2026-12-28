@@ -68,7 +68,7 @@ Declared the NXS Hub on cam1 and nxs-pod-cam1-a on its link A, running fxos8700.
 suite.yaml is written; the port is up and the declaration is in tune.
 ```
 
-`generate` seeds `suite.yaml` from what answered, and `compose` applies it with no reboot, since no camera is declared. To name the NXS Pod after its role, such as `imu-front`, rename its node and each connection that names it in the file.
+`generate` seeds `suite.yaml` from what answered, and `compose` applies it with no reboot, since no camera is declared. It names the Click whose personality the NXS Pod holds, and no camera on a new one. If your rig differs, correct the file before the agent calls `compose`, as step 4 of [Getting started with the NXS Pod](../unboxing/#4-declare-and-compose) shows. To name the NXS Pod after its role, such as `imu-front`, rename its node and each connection that names it in the file.
 
 ## 5. Set a parameter
 

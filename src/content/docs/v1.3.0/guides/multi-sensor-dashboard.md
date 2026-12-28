@@ -161,7 +161,7 @@ wrote /etc/aliensense/suite.yaml (8 node(s)); next: nxs compose
 
 The last line names the declaration it wrote and counts its nodes. `hardware.yaml` beside it holds what answered. Your file then declares those two NXS Pods and no Click. It draws each link's topics as the profile draws them.
 
-If you swapped a camera head, `nxs generate` does not name the new one, and the camera's type stays yours to declare.
+If you swapped a camera head, `nxs generate` does not name the new one, and the camera's type stays yours to declare. It names no camera of a new NXS Pod either, and it names the Click that NXS Pod left the factory with. Correct the file as step 4 of [Getting started with the NXS Pod](../unboxing/#4-declare-and-compose) shows.
 
 Check the file against your hardware:
 
