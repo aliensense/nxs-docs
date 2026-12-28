@@ -223,11 +223,13 @@ A rate the links do not deliver is a tool error that names the rate each link de
 
 ### 4.4 Recover a link
 
-After a pulled cable or a head holding stale state a link does not lock. `up` runs once and brings the port up degraded, with that link down. `nxsd` runs the link's recovery when the link falls. A second fall inside 60 s with no other link up makes the NXS Hub's `reset` due. Check the cabling and call `up` again.
+Handle a coax, a flat cable or a camera head only without power. Take out every NXS Hub's supply, shut the host down and take out its supply ([Integration & Operation Manual §2.3](../nxs-integration-manual/#23-connecting-the-nxs-hub)). Afterwards the host's supply goes in first, and every NXS Hub's once the host has started. An agent says so whenever it asks a person to check one.
+
+After a pulled cable or a head holding stale state a link does not lock. `up` runs once and brings the port up degraded, with that link down. `nxsd` runs the link's recovery when the link falls. A second fall inside 60 s with no other link up makes the NXS Hub's `reset` due. Have the cabling checked and call `up` again.
 
 `run` with `node: cam1`, `program: recover` and `args: ["A"]` runs link A's recovery by hand. `run` with `program: reset` power-dips every head on the port and resets the NXS Hub, so a stream on the sibling link stops.
 
-A link whose serializer does not lock leaves its port degraded, and the other link streams on. `describe` with the port carries the down link's `state` under `resources`. `nxsd` joins the link by itself once it locks again, so the agent checks the cable and calls `describe` later. A camera node pinned `required: true` refuses the port instead ([Integration & Operation Manual §5.11](../nxs-integration-manual/)).
+A link whose serializer does not lock leaves its port degraded, and the other link streams on. `describe` with the port carries the down link's `state` under `resources`. `nxsd` joins the link by itself once it locks again, so the agent has the cable checked and calls `describe` later. A camera node pinned `required: true` refuses the port instead ([Integration & Operation Manual §5.11](../nxs-integration-manual/)).
 
 ### 4.5 A new sensor
 
@@ -255,6 +257,8 @@ Nothing rolls back by itself. A rollback whose schedules fail reports the refusa
 
 ### 4.7 Discover the rig
 
+Step 2 may send a person to a cable or a connector. First take out every NXS Hub's supply, shut the host down and take out its supply ([Integration & Operation Manual §2.3](../nxs-integration-manual/#23-connecting-the-nxs-hub)). Afterwards the host's supply goes in first, and every NXS Hub's once the host has started.
+
 1. Call `generate` with `dry_run: true`, the default. It lists each root with its nodes under `roots`, and each node with whether it answered under `nodes`. The Cyphal devices heard follow under `devices`. It writes nothing.
 2. Read `findings`. An NXS Hub the carrier defaults or the platform name that does not answer is a finding there. That NXS Hub stays out of `hardware.yaml`. With its power, its cable and its 50-pin connector checked, call `generate` again.
 3. Call `generate` with `dry_run: false`. It writes `hardware.yaml` from the scan, a report that no action reads, and seeds `suite.yaml` when there is none. It names an NXS Pod on a bare bus running nothing by trying every personality installed with its source. `hardware`, `seeded` and `kept` in the result say what it wrote. `undeclared` lists the ports where an NXS Hub, head or NXS Pod answered and a kept declaration does not name. `mismatched` lists each head it named that a kept declaration types otherwise.
@@ -276,6 +280,8 @@ On a SiMa Modalix whose declaration leaves a camera connector free, `generate` a
 - **Time.** `up` takes seconds to a minute. The server applies a timeout per tool and reports it as a refusal.
 
 ## 6. Troubleshooting
+
+Where a row says to check a coax, a cable or a camera head, do it without power. Take out every NXS Hub's supply, shut the host down and take out its supply ([Integration & Operation Manual §2.3](../nxs-integration-manual/#23-connecting-the-nxs-hub)). Afterwards the host's supply goes in first, and every NXS Hub's once the host has started.
 
 | Symptom | Cause | Action |
 |---|---|---|

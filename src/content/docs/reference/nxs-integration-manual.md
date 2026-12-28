@@ -1303,7 +1303,7 @@ A link that locked before the scan held it off and does not lock again once the 
 cam0/B: the link did not lock again when the scan gave the links back; check its power and cabling, then nxs generate
 ```
 
-Check the link's cable and the NXS Pod's power, then run `nxs generate` again. A push of `run firmware` at the strap prints the same line after it and exits 1 (§4.5).
+Take out every NXS Hub's supply, shut the host down and take out its supply (§2.3). Check the link's cable and the NXS Pod's power. Afterwards the host's supply goes in first, and every NXS Hub's once the host has started. Then run `nxs generate` again. A push of `run firmware` at the strap prints the same line after it and exits 1 (§4.5).
 
 A port that `nxsd` runs is never held off, since that would drop its streams. Its link prints this line instead:
 
@@ -2488,7 +2488,7 @@ The start of frame is the capture hardware's own stamp of the frame's first pack
 
 ### 5.11 Camera ports: declare, compose
 
-Handle a coax, a flat cable or a camera head only with every power supply out (§2.3). Where this section tells what a pulled or plugged cable does, it describes a cable that fails or comes loose.
+Handle a coax, a flat cable or a camera head only without power. Take out every NXS Hub's supply, shut the host down and take out its supply (§2.3). Afterwards the host's supply goes in first, and every NXS Hub's once the host has started. Where this section tells what a pulled or plugged cable does, it describes a cable that fails or comes loose.
 
 The model follows NixOS: you declare, the tool realizes, nothing is configured by hand. `suite.yaml` is the declaration (`configuration.nix`). `nxs generate` writes a report of what answered and seeds a first declaration (`nixos-generate-config`). `nxs compose` realizes the declaration idempotently and prints what it changed (`nixos-rebuild switch`, and `--dry-run` is `dry-activate`). The assets' images are derivations the NXS Pod and the executor on the host run with parameters. A saved declaration reproduces the rig on another host with the same wheel and assets.
 
@@ -2778,7 +2778,7 @@ The port also parks a link whose join fails three times in a row, whatever the s
 cam1/A: down (its join failed at step 8 (nxs-pod-cam1-a upload), errno EAGAIN (11)), parked: nxs up cam1
 ```
 
-Where a head does not answer, the NXS Pod's own report (§4.10) names it. The fact reads `no head answers on its head connector`, with `check the cable and power of the head` under it.
+Where a head does not answer, the NXS Pod's own report (§4.10) names it. The fact reads `no head answers on its head connector`, with `check the cable and power of the head` under it. For that check, first take out every NXS Hub's supply, shut the host down and take out its supply (§2.3). Afterwards the host's supply goes in first, and every NXS Hub's once the host has started.
 
 Nothing joins that link again until an event, never a timer. The events are the link's lock falling and rising, a `compose` that changes the port's image and an operator's `nxs up cam1`. So are an NXS Hub that answers again after it went silent, and another link's join after its NXS Pod went silent at its alias. So is the link's own NXS Pod that misses two reads in a row and then answers, and the link joins 5 s later.
 
@@ -2936,7 +2936,7 @@ For the same rig on another robot, install the tool, run `nxs install` and copy 
 
 #### A link down
 
-Handle a coax, a flat cable or a camera head only with every power supply out (§2.3). What follows describes a cable that fails or comes loose.
+Handle a coax, a flat cable or a camera head only without power. Take out every NXS Hub's supply, shut the host down and take out its supply (§2.3). Afterwards the host's supply goes in first, and every NXS Hub's once the host has started. What follows describes a cable that fails or comes loose.
 
 A port comes up with the links that lock. A link whose serializer does not lock is marked down, and the port comes up without it. `up`, `compose` and `nxsd` print one line for the link and end 0. The line names the failed step's fact, a bare errno in words. `up` and `compose` follow it with the check of the link's cable and head:
 
@@ -3153,7 +3153,7 @@ devices:
 
 Each row is a line `nxs` prints, or what the picture or a topic does. The row gives its cause and the next command. The rows are grouped by the step you are at.
 
-Where a row says to check a coax, a cable or a camera head, take out every power supply before you touch it (§2.3).
+Where a row says to check a coax, a cable or a camera head, do it without power. Take out every NXS Hub's supply, shut the host down and take out its supply (§2.3). Afterwards the host's supply goes in first, and every NXS Hub's once the host has started.
 
 ### 6.1 Install and host setup
 
@@ -3286,7 +3286,7 @@ The lines of `nxs compose`, of its generation and of the boot table it writes.
 
 ### 6.4 A port's bring-up
 
-The lines of `nxs up`, `nxs describe <port>` and a `set`, and of `nxsd`'s bring-up in its journal.
+The lines of `nxs up`, `nxs describe <port>` and a `set`, and of `nxsd`'s bring-up in its journal. Where a row says to check a coax, a cable or a camera head, do it without power. Take out every NXS Hub's supply, shut the host down and take out its supply (§2.3). Afterwards the host's supply goes in first, and every NXS Hub's once the host has started.
 
 | Symptom | Likely cause | Action |
 |---|---|---|
@@ -3360,7 +3360,7 @@ What the picture or the delivered rate does while the port reads up.
 
 ### 6.6 A pulled cable or a lost link
 
-The lines of an NXS Hub, a head or an NXS Pod that does not answer, and of a link that falls.
+The lines of an NXS Hub, a head or an NXS Pod that does not answer, and of a link that falls. Where a row says to check a coax, a cable or a camera head, do it without power. Take out every NXS Hub's supply, shut the host down and take out its supply (§2.3). Afterwards the host's supply goes in first, and every NXS Hub's once the host has started.
 
 | Symptom | Likely cause | Action |
 |---|---|---|
@@ -3376,7 +3376,7 @@ The lines of an NXS Hub, a head or an NXS Pod that does not answer, and of a lin
 | the NXS Hub's error LED is lit while the streams run | a coax line fault, a control channel past its retransmit limit or a frame-sync error on a link. The pin latches until the next bring-up. Decode errors the link's error correction hides never light it, and a lost video line does not either | `nxs describe <port>` prints `errors N` on each link's line while `nxsd` runs the port. `N` totals the latched errors of every status read since `nxsd` brought the port up, and never falls until the next bring-up. The NXS Hub's table shows each link's `fec_fixed` row, the bit errors its correction fixed, and its `fec_lost` row, the blocks it could not fix. A nonzero `fec_lost` means blocks of the stream were lost on that link, so check the coax and its connectors. A serializer register, such as `MIPI_ERR_A` or `CSI_ERR_L`, names a fault on the head's side of the link |
 | `gmsl.<link>: <nxs-hub> recover: a second edge within 60000 ms: reset is due for the owner's port look` in the `nxsd` journal | a link fell twice inside 60 s with no other link up: a marginal cable, or a head that holds stale state | none for one line. If it repeats, check the coax and the head's power on the link the line names |
 | `<port>/<link>: <fact>: the port comes up without it` from `up`, after `<port>: degraded, generation <N>`. `<fact>` is the first fact a block of the link reports, else `its up schedule failed at step <n> (<nxs-hub> vlock): <cause>`. On a link whose camera node is `required: true`, `up` prints `<port>: the bring-up stopped: up <n>: <nxs-hub> vlock: <fact>` | the frame sync waited for the video lock of each link it paces, and the link's wait ran out. The port comes up on its other links. With every link down, `up` prints `<port>: no link came up`, then each link's fact | check the coax and the head's power on the link, then `nxs up <port>` |
-| `<port>/<link>: <sensor> <mode>, down (its join failed at step <n> (<step>), errno <name> (<n>)), parked: nxs up <port>` from `describe`, or `gmsl.<link>: parked, its join failed 3 times in a row` in the `nxsd` journal | the link locks, and its join failed three times in a row, at any step and with any errno. The executor parks the link, and the port runs on its other links | mend what the step and the errno name, then `nxs up <port>`. A replug of the link joins it again too |
+| `<port>/<link>: <sensor> <mode>, down (its join failed at step <n> (<step>), errno <name> (<n>)), parked: nxs up <port>` from `describe`, or `gmsl.<link>: parked, its join failed 3 times in a row` in the `nxsd` journal | the link locks, and its join failed three times in a row, at any step and with any errno. The executor parks the link, and the port runs on its other links | mend what the step and the errno name, then `nxs up <port>`. A new lock of the link joins it again too |
 | `<port>: the bring-up stopped: up <n>: <nxs-hub> <entry>: <nxs-hub>'s Max96792a entry <n> at 0x6a ended VM_POLL_TIMEOUT at <register> (device 0x6a, pc <n>)` from `up` | a wait of the NXS Hub personality's program ran out at the register named | check the coax and the power on the port, then `nxs up <port>` |
 
 ### 6.7 An update from an earlier release

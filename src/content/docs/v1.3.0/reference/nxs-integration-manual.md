@@ -1028,7 +1028,7 @@ The head follows the same law. A seed whose scan named no head declares the head
 
 `--dry-run` scans and reports without writing, an NXS Pod's store included. It tries no head and no silent NXS Pod, since a trial uploads a personality and joins the link. Each head a run would try is named on its line, `cam0/A: the head is not its personality's (nxsd refused it); a run tries the shipped cam personalities`. A declared link that is down has its line too, `cam0/A: the link is down; a run locks it again by its declared head's reset and join, and tries the shipped cam personalities only where that names nothing`.
 
-`hardware.yaml` holds what answered. An NXS Hub that the carrier defaults or the platform name is reported on one line when it does not answer. It is left out of the file: `NXS Hub … @0x6A does not answer and is not written (check its power and cabling, then generate again)`. `--json` prints the scan as data, each root with its nodes and each node with whether it answered. Each line of the report is a finding, and the document says whether the file was written.
+`hardware.yaml` holds what answered. An NXS Hub that the carrier defaults or the platform name is reported on one line when it does not answer. It is left out of the file: `NXS Hub … @0x6A does not answer and is not written (check its power and cabling, then generate again)`. Before you touch the cabling, take out every NXS Hub's supply, shut the host down and take out its supply ([NXS Hub datasheet, §5.1](../../hub/datasheet/#51-power-sequencing)). Afterwards the host's supply goes in first, and every NXS Hub's once the host has started. `--json` prints the scan as data, each root with its nodes and each node with whether it answered. Each line of the report is a finding, and the document says whether the file was written.
 
 `nxs describe <type>` prints what a node of a type offers a declaration. It names the product, the ports with their types and directions, the identity pins it takes, and the parameters with the values each admits. A type is a host package, a deserializer's or serializer's compatible, an NXS device's type, `nxs-pod` or `nxs-module`, a cam personality or a click personality:
 
@@ -2081,7 +2081,7 @@ The start of frame is the capture hardware's own stamp of the frame's first pack
 
 ### 5.11 Camera ports: declare, compose
 
-Handle a coax, a flat cable or a camera head only with both power supplies out, the NXS Hub's first and then the host's ([NXS Hub datasheet, §5.1](../../hub/datasheet/#51-power-sequencing)). Where this section tells what a pulled or plugged cable does, it describes a cable that fails or comes loose.
+Handle a coax, a flat cable or a camera head only without power. Take out every NXS Hub's supply, shut the host down and take out its supply ([NXS Hub datasheet, §5.1](../../hub/datasheet/#51-power-sequencing)). Afterwards the host's supply goes in first, and every NXS Hub's once the host has started. Where this section tells what a pulled or plugged cable does, it describes a cable that fails or comes loose.
 
 The model follows NixOS: you declare, the tool realizes, nothing is configured by hand. `suite.yaml` is the declaration (`configuration.nix`). `nxs generate` writes a report of what answered and seeds a first declaration (`nixos-generate-config`). `nxs compose` realizes the declaration idempotently and prints what it changed (`nixos-rebuild switch`, and `--dry-run` is `dry-activate`). The assets' images are derivations the NXS Pod and the executor on the host run with parameters. A saved declaration reproduces the rig on another host with the same wheel and assets.
 
@@ -2446,7 +2446,7 @@ For the same rig on another robot, install the tool, run `nxs install` and copy 
 
 #### A link down
 
-Handle a coax, a flat cable or a camera head only with both power supplies out, the NXS Hub's first and then the host's ([NXS Hub datasheet, §5.1](../../hub/datasheet/#51-power-sequencing)). What follows describes a cable that fails or comes loose.
+Handle a coax, a flat cable or a camera head only without power. Take out every NXS Hub's supply, shut the host down and take out its supply ([NXS Hub datasheet, §5.1](../../hub/datasheet/#51-power-sequencing)). Afterwards the host's supply goes in first, and every NXS Hub's once the host has started. What follows describes a cable that fails or comes loose.
 
 A port comes up with the links that lock. A link whose serializer does not lock is marked down, and the port comes up without it. `up`, `compose` and `nxsd` print one line for the link and end 0. The line names the failed step's fact, a bare errno in words. `up` and `compose` follow it with the check of the link's cable and head:
 
@@ -2657,7 +2657,7 @@ devices:
 
 ## 6. Troubleshooting
 
-Where a row says to check a coax, a cable or a camera head, take out both power supplies before you touch it, the NXS Hub's first and then the host's ([NXS Hub datasheet, §5.1](../../hub/datasheet/#51-power-sequencing)).
+Where a row says to check a coax, a cable or a camera head, do it without power. Take out every NXS Hub's supply, shut the host down and take out its supply ([NXS Hub datasheet, §5.1](../../hub/datasheet/#51-power-sequencing)). Afterwards the host's supply goes in first, and every NXS Hub's once the host has started.
 
 | Symptom | Likely cause | Action |
 |---|---|---|
@@ -2785,7 +2785,7 @@ Where a row says to check a coax, a cable or a camera head, take out both power 
 | `nodes.<nxs-hub>.parameters.sync_source: frame sync runs a pair, and the port has one camera (link A)` from `describe` or `compose`. `up` prints the fact alone, and a `set` of `sync_source` prints it after `<port>: ` | frame sync is declared on a port with one camera link | `nodes.<nxs-hub>.parameters.sync_source: free` |
 | `<port>: no link <link> in the declaration (declared: <links>)` | the command names a link the port does not declare | connect a camera or an NXS Pod to the NXS Hub's link, as the line under it names, then `nxs compose` |
 | `link <link>: <sensor> declared but its identity register did not answer`, or `MISMATCH: declared <sensor>, answers as <other>` | the head is not the declared sensor | check the head, or set the camera node's `type` |
-| `<port>/<link>: down (its join failed 3 times at step <n> (<step>): <fact>, errno <name> (<n>)), parked: nxs up <port>` from `describe` or the `nxsd` journal | the link locks, and its join failed three times in a row at one step with one errno. The executor and `nxsd` park the link, and the port runs on its other links | mend what the fact names, such as an NXS Pod that serves no settled description, then `nxs up <port>`. A replug of the link joins it again too |
+| `<port>/<link>: down (its join failed 3 times at step <n> (<step>): <fact>, errno <name> (<n>)), parked: nxs up <port>` from `describe` or the `nxsd` journal | the link locks, and its join failed three times in a row at one step with one errno. The executor and `nxsd` park the link, and the port runs on its other links | mend what the fact names, such as an NXS Pod that serves no settled description, then `nxs up <port>`. A new lock of the link joins it again too |
 | `<port>/<link>: down (no head answers on NXS Pod <name> (<sensor>)), parked: nxs up <port>` from `describe` or the `nxsd` journal | the link locks, and its head answered none of three joins. `nxsd` parks the link. Its NXS Pod's Click publishes on | check the cable and power on the link, then `nxs up <port>` |
 | `<port>/<link>: parked (declared <sensor>)` from `describe`, or `gmsl.<link>: parked, <cause>` in the `nxsd` journal, its cause naming `<block>: the head is another part than <personality>` | the head's probe reads another part than its cam personality's. A bare head is named `<port>/<link>`. The executor parks the link, and the port runs on its other links | the camera node's `type`, then `nxs compose` |
 | `link <link> SEN: camera door @0x33 …; its rows are not <sensor>'s` from `describe` | the camera door of the NXS Pod behind the NXS Hub serves another personality's rows | `nxs compose`, which brings the NXS Pod to the declared personality |

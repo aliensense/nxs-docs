@@ -597,7 +597,7 @@ An existing declaration is never touched. A unit on a bare bus that runs nothing
 
 A pod behind a hub link is seeded with the personality it reports running. A unit that runs no personality the tool knows, a pod that runs none included, is seeded without a `sensors` key. So the first `switch` leaves its store as it stands, and an explicit `sensors: []` clears it.
 
-`--dry-run` walks and reports without writing, and without trying a silent unit. `hardware.yaml` holds what answered. A hub the wiring or the platform names that does not answer is reported on one line and left out of the file: `hub … @0x6A does not answer and is not written (check its power and cabling, then generate again)`. `--json` prints the walk as data, every port with the nodes that answered on it and what was written. `nxs tune --schema` prints the rig's rules as JSON Schema, the declaration's schema narrowed by what is on this rig. It validates a declaration before it reaches the file ([MCP Tool Reference §3.1](../nxs-mcp/)).
+`--dry-run` walks and reports without writing, and without trying a silent unit. `hardware.yaml` holds what answered. A hub the wiring or the platform names that does not answer is reported on one line and left out of the file: `hub … @0x6A does not answer and is not written (check its power and cabling, then generate again)`. Before you touch the cabling, take out every NXS Hub's supply, shut the host down and take out its supply ([NXS Hub datasheet, §5.1](../../hub/datasheet/#51-power-sequencing)). Afterwards the host's supply goes in first, and every NXS Hub's once the host has started. `--json` prints the walk as data, every port with the nodes that answered on it and what was written. `nxs tune --schema` prints the rig's rules as JSON Schema, the declaration's schema narrowed by what is on this rig. It validates a declaration before it reaches the file ([MCP Tool Reference §3.1](../nxs-mcp/)).
 
 `nxs tune --freeze --ports` adopts each live port's mode and sync into the declaration, and creates the file when there is none. `--port cam1` adopts one port. `identify` strobes each unit's LED (§4.7) to map names to physical boxes.
 
@@ -1435,7 +1435,7 @@ For the same rig on another robot, install the tool, the kernel package and the 
 
 ## 6. Troubleshooting
 
-Where a row says to check a coax, a cable or a camera head, take out both power supplies before you touch it, the NXS Hub's first and then the host's ([NXS Hub datasheet, §5.1](../../hub/datasheet/#51-power-sequencing)).
+Where a row says to check a coax, a cable or a camera head, do it without power. Take out every NXS Hub's supply, shut the host down and take out its supply ([NXS Hub datasheet, §5.1](../../hub/datasheet/#51-power-sequencing)). Afterwards the host's supply goes in first, and every NXS Hub's once the host has started.
 
 | Symptom | Likely cause | Action |
 |---|---|---|
