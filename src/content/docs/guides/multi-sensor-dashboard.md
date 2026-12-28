@@ -139,6 +139,16 @@ On a SiMa.ai Modalix the host's line reads `type: modalix`, since `nxs install` 
 
 The first key, `nxs`, names the release the file is written for. Each link's chain runs from the NXS Hub through the serializer and the NXS Pod to the camera. The `gain` connection gives the pair one gain. The last connections draw the topics. Each link's frames feed the `ros2` node and a JPEG encoder, whose output feeds the `ros2` node too. Each NXS Pod's samples feed the `ros2` node, and a connection you leave out gives no topic.
 
+:::note[Another rig on a SiMa.ai Modalix]
+On a Modalix `nxs generate` ends with `nxs host: no capture modes for cam0` and writes no declaration. Keep the copied profile there and edit it to your rig. If the NXS Pod on link A carries no Click, delete these three entries from `/etc/aliensense/suite.yaml`, each with the lines under it:
+
+- The node `click-nxs-pod-cam1-a`.
+- The connection `click-nxs-pod-cam1-a.mikrobus`.
+- The connection `nxs-pod-cam1-a.samples`.
+
+The entries of link B read `cam1-b` in place of `cam1-a`.
+:::
+
 If your NXS Pods carry no Clicks, or your rig changed since you declared it, declare what answers in place of the profile. `nxs generate` keeps a declaration it finds, so move yours aside first:
 
 ```sh

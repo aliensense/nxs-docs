@@ -1182,6 +1182,14 @@ nxs <nxs-pod> run identify
 
 `generate` scans every camera port and the bare buses, writes `hardware.yaml` on every run, and seeds `suite.yaml` only when there is none. On a camera port it reads the NXS Hub, each of its links through the root its owner holds, and the NXS Pod riding it. A link the NXS Hub reports unlocked is `link not locked, nothing behind it`. The scan opens no window: it reads each NXS Pod at the alias its link takes, so each NXS Pod is named on its link. A link the NXS Hub runs off is the exception, as a compose of the other link alone leaves it. The first file holds what is connected.
 
+On a SiMa Modalix whose declaration leaves a camera connector free, `generate` ends with `nxs host: no capture modes for <port>` and exit 1. It ends so without a declaration too, and it writes neither file. Copy a rig profile in its place:
+
+```sh
+cp /opt/aliensense/profiles/pod-with-click.yaml /etc/aliensense/suite.yaml
+```
+
+Edit the copy to the rig, then run `nxs compose`. `nxs install` has typed the profile's host as `modalix` already. Leave each camera node its `mode`, since a Modalix takes RAW10 alone. `nxs generate --freeze` and `nxs generate --draw` run there.
+
 The seed is written in the form below, by the writer `nxs generate --freeze` uses too. It declares each node that answered: the NXS Hub, each link's identified head and its NXS Pod, and the personality each NXS Pod runs. A Click that answers on SPI, where its personality starts with I²C, gets `bus: spi`.
 
 A port's mode, rate and sync come from what its root runs, a link's mode and rate only from a run of the seeded camera. A node takes its name from its place, `nxs-hub-cam0` for the NXS Hub on `cam0` and `camera-cam0-a` for the head on link A. An NXS Pod is `nxs-pod-cam0-a`, an NXS Pod on a bus behind no link `nxs-pod-<bus>-<address>` as `nxs-pod-i2c-cam0-30`, and an NXS Pod's click `click-<nxs-pod>`. The seed states no bus where the host resolves the connector's name to it, and no port where nothing answered.
@@ -3156,6 +3164,7 @@ The lines `nxs install`, `nxs host run install` and a first command on a host pr
 | `/var/lib/aliensense does not open for this user, so the store read is <home>/.local/state/nxs` on standard error, once a command | the folder is closed to your user, whether it holds a shared store or another program's files. Your commands read the store in your home, and the users the folder opens for read a shared store that stands in it (§3.2). A pipeline that opens a link itself reads the store in your home too and says nothing | the `usermod` line under it, then log in again. The line has none where the folder's group does not open it either |
 | `/var/lib/aliensense/cam refuses this user` | your user is not in the shared store's group, or has not logged in again since joining it (§3.2) | the `usermod` line under it, then log in again |
 | yakut errors after installing nxs (`ruamel.yaml` conflict) | both tools pip-installed into one site. yakut pins `ruamel.yaml<0.18`, and nxs uses a newer one | install yakut isolated, per §3.4: `pipx install yakut` / `uv tool install yakut` |
+| `nxs host: no capture modes for <port>: …` from `generate` on a SiMa Modalix | no declaration stands, or it leaves a camera connector free | copy a rig profile to `/etc/aliensense/suite.yaml` and edit it to the rig (§5.1), then `nxs compose` |
 | `nxs host: no capture modes for <port>: NXS Hub '<nxs-hub>' carries no sensor, no installed cam personality describes one, and no NXS Pod of the port has served one` | no cam personality on the host describes the link's sensor | the `nxs install` line under it for a shipped head, or `nxs install <directory>` for a cam personality of your own |
 | `<store>/<first> describes <compatible>, and <name> describes it too` from `install` | the store holds a cam personality of that compatible under another name, and a compatible names one personality on a host | the `mv` of the line, which deletes nothing, then the install again. A source can instead take a compatible of its own in `meta.compatible`. A `.nxs` names only the first command |
 | `<store>/<folder> holds the source of <name>` or `holds the .nxs of <name>` from `install` | the store holds a personality there in a form that this install doesn't land, and an install deletes no other form | the `mv` of the line, which deletes nothing, then the install again |

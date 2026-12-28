@@ -909,6 +909,14 @@ nxs <nxs-pod> run identify
 
 `generate` scans every camera port and the bare buses, writes `hardware.yaml` on every run, and seeds `suite.yaml` only when there is none. On a camera port it reads the NXS Hub, each of its links through the root its owner holds, and the NXS Pod riding it. A link the NXS Hub reports unlocked is `link not locked, nothing behind it`. The scan opens no window: it reads each NXS Pod at the alias its link takes, so each NXS Pod is named on its link. The first file holds what is connected.
 
+On a SiMa Modalix whose declaration leaves a camera connector free, `generate` ends with `nxs host: no capture modes for <port>` and exit 1. It ends so without a declaration too, and it writes neither file. Copy a rig profile in its place:
+
+```sh
+cp /opt/aliensense/profiles/pod-with-click.yaml /etc/aliensense/suite.yaml
+```
+
+Edit the copy to the rig, then run `nxs compose`. `nxs install` has typed the profile's host as `modalix` already. Leave each camera node its `mode`, since a Modalix takes RAW10 alone. `nxs generate --freeze` and `nxs generate --draw` run there.
+
 The seed is written in the form below, by the writer `nxs generate --freeze` uses too. It declares each node that answered: the NXS Hub, each link's identified head and its NXS Pod, and the personality each NXS Pod runs. A port's mode, rate and sync come from what its root runs, a link's mode and rate only from a run of the seeded camera. A node takes its name from its place, `nxs-hub-cam0` for the NXS Hub on `cam0` and `camera-cam0-a` for the head on link A. An NXS Pod is `nxs-pod-cam0-a`, an NXS Pod on a bus behind no link `nxs-pod-<bus>-<address>` as `nxs-pod-i2c-cam0-30`, and an NXS Pod's click `click-<nxs-pod>`. The seed states no bus where the host resolves the connector's name to it, and no port where nothing answered.
 
 Every I²C address the seed states is in hex as the tool's lines name it (`address: 0x36`). The seed is drawn to its topics as `nxs generate --draw` draws a file (below). An existing declaration is never touched.
@@ -2721,6 +2729,7 @@ Where a row says to check a coax, a cable or a camera head, take out both power 
 | `… is bound to a kernel driver that does not serve this device` | the camera door's driver reads no map it serves there, of another release or no door at all | `nxs describe <port>` |
 | `… reads BUSY with no commit of this host in flight` | a run outlasted its painted bound, or a controller outside this host commits on the NXS Pod. Every commit of this host is ordered, so a retry changes nothing | `nxs describe <port>` |
 | `… stayed busy past its painted bound` | the NXS Pod's run outlasted the bound its commit painted | `nxs describe <port>` |
+| `nxs host: no capture modes for <port>: …` from `generate` on a SiMa Modalix | no declaration stands, or it leaves a camera connector free | copy a rig profile to `/etc/aliensense/suite.yaml` and edit it to the rig (§5.1), then `nxs compose` |
 | `no declaration at /etc/aliensense/suite.yaml` | nothing is declared | `nxs generate`, or copy a rig profile there |
 | `nxsd keeps running the build it started with (<running> -> <this>), and compose restarts it only with a declaration` under the line above | `nxsd` still runs the build installed before, since a compose without a declaration activates nothing | `sudo systemctl restart nxsd`, or declare the rig and run `nxs compose` |
 | `<port>: another run holds the port's bus past the wait, and compose sent no reload` from `compose` | a run held the port's bus past the wait of the port's mark, and the generation that runs stays current | `nxs describe <port>`, then `nxs compose` |
