@@ -54,9 +54,20 @@ jobs:
           cache-dependency-path: site-main/package-lock.json
 
       # The reference and guide pages carry D2 diagram fences; astro-d2
-      # renders them with the D2 binary at build time.
+      # renders them with the D2 binary at build time. The archive comes from
+      # its fixed address: D2's own installer asks GitHub's API for it, which
+      # refuses a shared runner once its anonymous requests are used up.
       - name: Install D2
-        run: curl -fsSL https://d2lang.com/install.sh | sudo sh -s -- --version v0.7.1
+        env:
+          D2_VERSION: 0.7.1
+          D2_SHA256: eb172adf59f38d1e5a70ab177591356754ffaf9bebb84e0ca8b767dfb421dad7
+        run: |
+          curl -fsSL --retry 5 --retry-all-errors -o "$RUNNER_TEMP/d2.tar.gz" \
+            "https://github.com/d2lang/d2/releases/download/v$D2_VERSION/d2-v$D2_VERSION-linux-amd64.tar.gz"
+          echo "$D2_SHA256  $RUNNER_TEMP/d2.tar.gz" | sha256sum --check -
+          tar -xzf "$RUNNER_TEMP/d2.tar.gz" -C "$RUNNER_TEMP"
+          sudo install -m 755 "$RUNNER_TEMP/d2-v$D2_VERSION/bin/d2" /usr/local/bin/d2
+          d2 --version
 
       - name: Build the root site
         id: build
