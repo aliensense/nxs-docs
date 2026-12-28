@@ -215,7 +215,7 @@ Change values on the hardware, verify, then write what works into the declaratio
 
 ### 4.4 Recover a link
 
-Handle a coax, a flat cable or a camera head only with both power supplies out, the NXS Hub's first and then the host's ([NXS Hub datasheet, §5.1](../../hub/datasheet/#51-power-sequencing)). What follows describes a cable that fails or comes loose.
+Handle a coax, a flat cable or a camera head only without power. Take out every NXS Hub's supply, shut the host down and take out its supply ([NXS Hub datasheet, §5.1](../../hub/datasheet/#51-power-sequencing)). Afterwards the host's supply goes in first, and every NXS Hub's once the host has started. What follows describes a cable that fails or comes loose.
 
 After a pulled cable or a head holding stale state the video does not lock. `on` recovers once by itself: it power-dips the heads on that port, resets and retrains them, then follows video lock again. A running stream on the sibling link stops. When `on` still ends with `video did not lock`, check the cabling and call `on` again.
 
@@ -261,7 +261,7 @@ A declared hub that does not answer is a finding in step 4: `cam1: the hub does 
 
 ## 6. Troubleshooting
 
-Where a row says to check a coax, a cable or a camera head, take out both power supplies before you touch it, the NXS Hub's first and then the host's ([NXS Hub datasheet, §5.1](../../hub/datasheet/#51-power-sequencing)).
+Where a row says to check a coax, a cable or a camera head, do it without power. Take out every NXS Hub's supply, shut the host down and take out its supply ([NXS Hub datasheet, §5.1](../../hub/datasheet/#51-power-sequencing)). Afterwards the host's supply goes in first, and every NXS Hub's once the host has started.
 
 | Symptom | Cause | Action |
 |---|---|---|

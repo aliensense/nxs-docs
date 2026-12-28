@@ -222,7 +222,7 @@ With `dry_run` left `true`, the freeze prints what it would write and writes not
 
 ### 4.4 Recover a link
 
-Handle a coax, a flat cable or a camera head only with both power supplies out, the NXS Hub's first and then the host's ([NXS Hub datasheet, §5.1](../../hub/datasheet/#51-power-sequencing)). What follows describes a cable that fails or comes loose.
+Handle a coax, a flat cable or a camera head only without power. Take out every NXS Hub's supply, shut the host down and take out its supply ([NXS Hub datasheet, §5.1](../../hub/datasheet/#51-power-sequencing)). Afterwards the host's supply goes in first, and every NXS Hub's once the host has started. What follows describes a cable that fails or comes loose.
 
 After a pulled cable or a head holding stale state a link does not lock. `up` runs once and brings the port up degraded, with that link down. `nxsd` runs the link's recovery when the link falls. A second fall inside 60 s with no other link up makes the NXS Hub's `reset` due. Check the cabling and call `up` again.
 
@@ -278,7 +278,7 @@ On a SiMa Modalix whose declaration leaves a camera connector free, `generate` a
 
 ## 6. Troubleshooting
 
-Where a row says to check a coax, a cable or a camera head, take out both power supplies before you touch it, the NXS Hub's first and then the host's ([NXS Hub datasheet, §5.1](../../hub/datasheet/#51-power-sequencing)).
+Where a row says to check a coax, a cable or a camera head, do it without power. Take out every NXS Hub's supply, shut the host down and take out its supply ([NXS Hub datasheet, §5.1](../../hub/datasheet/#51-power-sequencing)). Afterwards the host's supply goes in first, and every NXS Hub's once the host has started.
 
 | Symptom | Cause | Action |
 |---|---|---|
