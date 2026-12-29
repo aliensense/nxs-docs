@@ -22,19 +22,23 @@ mkdir -p ~/.claude/skills && cp -r nxs/skills/nxs-generate-personality ~/.claude
 python3 -m venv ~/nxs-venv
 source ~/nxs-venv/bin/activate
 python3 -m pip install --upgrade aliensense-nxs
-nxs install camera
+nxs install camera sensor sony-imx
 claude
 ```
 
-`nxs install camera` installs the camera family's wheel from the release, with the personality family it builds on. On a fresh workstation it fetches the release and asks you to accept its license. It prints how many wheels it installs, then one line for each. It asks for your password to land the release's files under `/opt/aliensense` and to write the `nxsd` unit:
+`nxs install camera sensor sony-imx` installs what the check in step 2 needs. `camera` is the camera family, and `sensor` brings the port types that a head's program uses. `sony-imx` is the law family of Sony's image sensors, so leave it out for another maker's. The personality family comes with them.
+
+On a fresh workstation it fetches the release and asks you to accept its license. It prints how many wheels it installs, then one line for each. It asks for your password to land the release's files under `/opt/aliensense` and to write the `nxsd` unit:
 
 ```
 fetching https://github.com/aliensense/nxs/releases/download/vX.Y.Z/nxs-assets-X.Y.Z.tar.gz
 …
 Accept the license? [y/N] y
-installing 2 wheels
+installing 4 wheels
 installed camera X.Y.Z
 installed personality X.Y.Z
+installed sensor X.Y.Z
+installed sony-imx X.Y.Z
 installed the assets X.Y.Z under /opt/aliensense
 …
 nxsd.service: written and enabled, and nxsd restarted on this install
@@ -42,7 +46,7 @@ nxsd.service: written and enabled, and nxsd restarted on this install
 
 The last line means `nxs install` wrote the `nxsd` unit, enabled it and restarted `nxsd`. A workstation with no `systemctl` stops that step on `nxs install: nxsd-unit: this machine has no systemctl, which the act runs`, exit 1. Go on after it, since this guide needs no `nxsd` on your workstation.
 
-In a script with no terminal, `nxs install camera --yes` accepts the license.
+In a script with no terminal, `nxs install camera sensor sony-imx --yes` accepts the license.
 
 pip installs the latest release, so if your Jetson runs another, install the version `nxs --version` prints there, `aliensense-nxs==X.Y.Z`. Start `claude` from the shell where the virtual environment is active. In its session, point the skill at the driver and name the personality. If you hold the datasheet, add its path to the line:
 
@@ -73,12 +77,12 @@ nxs personality check ./mycam -o mycam.nxs
 personality mycam: cam · framos,imx335 · 4 mode(s)
   probe presence: asserts the acknowledge alone
   ok — bench proof: a camera node of type framos,imx335, then nxs compose and nxs describe <port>
-Compiled Mycam: 1229B bytecode, 7 parameters → 3139B entries image
+Compiled Mycam: 1229B bytecode, 7 parameters → 3171B entries image
 …
   bytecode                                  1229 B of 4096 (30%)
   params                                       7 of 16
-  descriptor trailer                        1632 B of 8192
-Wrote mycam.nxs: 3139B image
+  descriptor trailer                        1664 B of 8192
+Wrote mycam.nxs: 3171B image
 ```
 
 `4 mode(s)` counts every mode of the facts file, and the NXS Pod runs each mode that has a table. The `probe presence` line says the probe asserts the head's acknowledge alone, since no IMX335 register names the part. The `ok` line means nothing is wrong with the shape, and `-o` compiled the personality without a device. The program stays under its 4096-byte cap, and its descriptor trailer under its 8192-byte cap. Over either cap the compiler stops with `CompileError` and names the cap. Remove a whole mode then, never a row of a table, and compile again.
