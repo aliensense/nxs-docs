@@ -2722,7 +2722,7 @@ To store the declared values, change one of them and change it back:
 3. Write the value you want again.
 4. Run `nxs compose` once more, whose output reads `deploy panel` too.
 
-`nxs describe cam0` is the verdict. It prints one line per declared link, `cam0/A: framos,imx900 1920x1080 RAW10, up`, with the rate after the mode where the root reads one. `errors <n>` closes the line of a link that counted errors. It exits 0 when every declared link is up on a ready capture stack, and 1 on any gap. The diagnosis follows as sections, `cam0: NXS Hub maxim,max96792a` first with its rows `alive yes` and `csi.overflow 0`, then each link and each camera door. No line repeats a delivery check.
+`nxs describe cam0` is the verdict. It prints one line per declared link, `cam0/A: framos,imx900 1920x1080 RAW10, up`, with the rate after the mode where the root reads one. `errors <n>` closes the line of a link that counted errors. The command can exit 0 with a link down, so a script reads each link's line, which says `up` when it runs. The diagnosis follows as sections, `cam0: NXS Hub maxim,max96792a` first with its rows `alive yes` and `csi.overflow 0`, then each link and each camera door. No line repeats a delivery check.
 
 The NXS Hub's section says whether its frame-sync generator runs, `fsync 30 fps`, else `fsync off`. It reads `off` in free run and under `sync_source: external`.
 
@@ -2955,13 +2955,13 @@ A port that comes up with one link runs that link alone in the NXS Hub's single-
 
 `nxs up cam1/A` brings link A alone up on a port that runs. It runs link A's join where the link is down or parked, and link B streams on. A link the single-link mode runs off finds no lock in that join, and `nxs up cam1` takes it. On a port that is not up, `nxs up cam1/A` brings the whole port up.
 
-`nxs describe cam1` names the down link from the port's Context ([Interface Description §6.15](../nxs-host-interface/)). It exits 1 while a declared link is down:
+`nxs describe cam1` names the down link from the port's Context ([Interface Description §6.15](../nxs-host-interface/)). The command can exit 0 while a link is down, so read the link's line:
 
 ```
 cam1/A: down (the link went down), joining when the link locks
 ```
 
-The tick joins the link by itself once its lock rises. `--json` carries the link's `state` and `refusal` under the port's `resources`, on `nxs describe cam1` and on the bare `nxs describe`.
+The tick joins the link by itself once its lock rises. A port with no link up can miss that rise, and `nxs up cam1` then brings its links up. `--json` carries the link's `state` and `refusal` under the port's `resources`, on `nxs describe cam1` and on the bare `nxs describe`.
 
 The executor in `libnxs` runs each port's events, and `nxsd` calls the executor's tick every half second. Each tick reads every block's values, and a link whose lock goes is down at once. The NXS Hub's `recover` then runs for that link alone. It puts the link to listen at the serializer's defaults, and runs once more if the link stays down for 60 s. When the link locks again a tick joins it alone, 5 s after the lock bit rises. A join that fails takes the link down again, and the next rise of its lock bit joins it again.
 

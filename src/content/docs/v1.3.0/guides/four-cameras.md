@@ -248,7 +248,7 @@ cam0: link B camera door @0x35
 cam0 settled: 162 values of generation 1 (--json lists them)
 ```
 
-Each link's line names its camera's mode and its state. The NXS Hub, each link and each camera door follow, one row per value the port read. `nxs describe cam1` prints the same for the second port. Each exits 0 when every declared link of its port is up.
+Each link's line names its camera's mode and its state. The NXS Hub, each link and each camera door follow, one row per value the port read. `nxs describe cam1` prints the same for the second port. A camera runs when its line reads `up`. The command can exit 0 with a camera down.
 
 ## 5. Read what a camera offers on your host
 

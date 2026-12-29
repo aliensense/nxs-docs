@@ -1235,7 +1235,9 @@ An escalation to a program that holds the port waits while a resource other than
 
 Each time the executor takes a resource down, the programs that watch its readiness see a fall. The NXS Hub's `recover` watches its link's readiness by two rows. One runs once at each fall. The other runs once more after 60 s down. The program counts its run in the NXS Hub's slice and puts the link to listen at the serializer's strap defaults.
 
-The NXS Hub's `relisten` runs every 15 s while the link stays down, with no limit. It puts the link to listen at the strap defaults and fires the link's one-shot. Where the link does not lock there, it takes the link to 12 Gbps and fires the one-shot again. A serializer powered over the coax returns at its straps and locks at the first. One whose NXS Pod keeps its own power holds 12 Gbps and locks at the second. Each step writes the link's own bits, so the other link streams on.
+The NXS Hub's `relisten` runs every 15 s while the link stays down and another link of the port is up, with no limit. It puts the link to listen at the strap defaults and fires the link's one-shot. Where the link does not lock there, it takes the link to 12 Gbps and fires the one-shot again. A serializer powered over the coax returns at its straps and locks at the first. One whose NXS Pod keeps its own power holds 12 Gbps and locks at the second. Each step writes the link's own bits, so the other link streams on.
+
+On a port with no link up `relisten` does not run, and `nxs up <port>` brings the links up.
 
 A second fall inside that minute makes the NXS Hub's `reset` due once no other link is up. While another link runs, the link's own join works it alone.
 
