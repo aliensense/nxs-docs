@@ -211,7 +211,7 @@ The port's bring-up is its owner's program `up`. The NXS Hub's block fills the p
 | `join` | when the link's readiness rises, once past 5000 ms, and on the ask, one link's steps at a time | a link's join into a running port |
 | `head-reset` | on the ask, one link's steps at a time | the source's `reset` of the link's head alone: its reset line pulsed, its wake waited |
 | `recover` | when the link's readiness falls, once at each fall and once more after 60000 ms down | the link's `lost` entry, one program per link, holding its link alone |
-| `relisten` | every 15000 ms while the link's readiness stays down, with no limit | the link's `listen` and its `remap`, the remap soft: the strap rate, then 12 Gbps where the link does not lock, holding its link alone |
+| `relisten` | every 15000 ms while the link's readiness stays down and another link of the port is up, with no limit | the link's `listen` and its `remap`, the remap soft: the strap rate, then 12 Gbps where the link does not lock, holding its link alone |
 
 The setup starts the generator on every port. On a port with no `sync` program, the `up` program turns it off after the setup. A bring-up in free run therefore leaves `FSYNC_0` at 0x0E, as the `free` program does. A set of the sync and its way back return the NXS Hub to the registers the bring-up left.
 

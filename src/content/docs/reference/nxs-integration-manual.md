@@ -2959,7 +2959,7 @@ A port that comes up with one link runs that link alone in the NXS Hub's single-
 cam1/A: down (the link went down), joining when the link locks
 ```
 
-The tick joins the link by itself once its lock rises. `--json` carries the link's `state` and `refusal` under the port's `resources`, on `nxs describe cam1` and on the bare `nxs describe`.
+The tick joins the link by itself once its lock rises. A port with no link up can miss that rise, and `nxs up cam1` then brings its links up. `--json` carries the link's `state` and `refusal` under the port's `resources`, on `nxs describe cam1` and on the bare `nxs describe`.
 
 The executor in `libnxs` runs each port's events, and `nxsd` calls the executor's tick every half second. Each tick reads every block's values, and a link whose lock goes is down at once. The NXS Hub's `recover` then runs for that link alone. It puts the link to listen at the serializer's defaults, and runs once more if the link stays down for 60 s. When the link locks again a tick joins it alone, 5 s after the lock bit rises. A join that fails takes the link down again, and the next rise of its lock bit joins it again.
 
