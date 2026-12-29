@@ -158,11 +158,12 @@ Handle the board by its edges, store it ESD-safe and dry, and protect it from mo
 
 ### Can I connect the camera or CSI cabling while powered?
 
-No. Every connection to the NXS Hub and the host is made cold, with both
-power supplies removed entirely — a supply that is plugged into mains but
-switched off still carries ground-potential differences and stored charge
-that can destroy the host's CSI-2 inputs. Power up the host first, then
-the Hub; power down the Hub first, then the host. The
+No. Every connection to the NXS Hub and the host is made cold, with the
+supply of every NXS Hub on the host and the host's own removed entirely —
+a supply that is plugged into mains but switched off still carries
+ground-potential differences and stored charge that can destroy the
+host's CSI-2 inputs. Power up the host first, then every NXS Hub; power
+down every NXS Hub first, then the host. The
 [NXS Hub datasheet](../../hub/datasheet/) §5.1 is the normative sequence.
 
 ### Which FFC cable does the Hub's CSI output take?

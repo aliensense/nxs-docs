@@ -14,8 +14,8 @@ slug: v1.3.0/hub/datasheet
 **Project:** NXS Hub
 **Board:** GMSL RECEIVER
 **Design revision:** V2.3
-**Document date:** 2026-09-08
-**Document version:** 1.1
+**Document date:** 2026-12-29
+**Document version:** 1.4
 
 ***
 
@@ -177,19 +177,20 @@ flowchart LR
 
 :::caution
 Make and break every connection cold. No power supply may be connected
-to the NXS Hub or the host while the FFC, board-to-board, or coax
-connections are handled — remove both supplies entirely. A supply that
-is plugged into mains but switched off does not count as removed:
-ground-potential differences and stored charge through a connected
-supply are enough to destroy the host's CSI-2 inputs.
+to the host or to any NXS Hub on it while the FFC, board-to-board, or
+coax connections are handled — remove the supply of every NXS Hub and
+the host's entirely. A supply that is plugged into mains but switched
+off does not count as removed: ground-potential differences and stored
+charge through a connected supply are enough to destroy the host's
+CSI-2 inputs.
 :::
 
 Apply power in this order and remove it in the reverse order:
 
 1. Power up the host (the MIPI CSI-2 receiver, e.g. a Jetson).
-2. Power up the NXS Hub (12 V on X1 / X4 / X5).
+2. Power up every NXS Hub on the host (12 V on X1 / X4 / X5).
 
-Power down the NXS Hub first, the host last. A powered NXS Hub must never
+Power down every NXS Hub first, the host last. A powered NXS Hub must never
 be connected to an unpowered host: the CSI-2 and control lines would drive
 the host's unpowered I/O and back-power it through the protection diodes.
 
@@ -454,12 +455,12 @@ Odd pins = **12 V**, even pins = **GND**, pin 51 = **GND**. (Pins 1–50 alterna
 
 ## 10. Cautionary Statement
 
-Never hot-plug the camera or host connections. Cabling happens with both
-power supplies removed (§5.1), and power follows the §5.1 sequence — host
-up first, NXS Hub down first. The FFC output takes same-side (Type A)
-cables only (§6.2).
+Never hot-plug the camera or host connections. Cabling happens with the
+supply of every NXS Hub and the host's removed (§5.1), and power follows
+the §5.1 sequence — host up first, every NXS Hub down first. The FFC
+output takes same-side (Type A) cables only (§6.2).
 
-## Safety instructions: see the *Important Safety Instructions* document on the product page.
+Safety instructions: see the *Important Safety Instructions* document on the product page.
 
 ## 11. Support
 
