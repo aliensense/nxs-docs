@@ -2756,9 +2756,11 @@ A head the host runs has the same section through its camera block, titled by th
 
 Beside an `nxsd` that runs the port, `describe` prints the links, their locks and their counts as `nxsd` last read them. `nxsd` writes a read only where a value moved, so on a quiet link its last write can be a minute old. `describe` takes it while `nxsd` read the port in the last 5 s, and reads no status register of its own. So no error count is lost to its read. With no `nxsd`, or one that stopped reading the port, `describe` reads the port once itself.
 
-While `nxsd` brings a port up, from its first write to the end of its delivery check, the port is the daemon's. `describe` reads the daemon's verdict of the port before any bus. It says `cam0: nxsd is bringing the port up, started 40 s ago (up 8: nxs-hub-cam0 remap)` with `journalctl -u nxsd -b` under it, and exits 1. The parenthesis names the step `nxsd` is at, and the journal logs each step. The time counts from the start of the port's own run. `describe` probes no NXS Hub meanwhile, so an NXS Hub in its reset never reads as one that does not answer.
+While `nxsd` brings a port up, from its first write to the end of its delivery check, the port is the daemon's. `describe` reads the daemon's verdict of the port before any bus. It says `cam0: nxsd is bringing the port up, started 40 s ago (up 8: nxs-hub-cam0 remap)` with `journalctl -u nxsd -b` under it. The parenthesis names the step `nxsd` is at, and the journal logs each step. The time counts from the start of the port's own run. `describe` probes no NXS Hub meanwhile, so an NXS Hub in its reset never reads as one that does not answer.
 
-That line stands for every bring-up in hand, whichever run started it. It is the one line `describe` prints of the port until the bring-up ends.
+That line stands for every bring-up in hand, whichever run started it. It is the one line `describe` prints of the port until the bring-up ends. The command can exit 0 meanwhile, so a script waits until each link's line reads `up`.
+
+A bare `nxs describe` can report `OUT OF TUNE` and an NXS Pod that does not answer until then, since the bring-up holds the port's bus.
 
 `nxsd` serves each action but `describe` under one action lock, held for the action's whole run. So two actions on the ports never interleave, and an action sent during another one waits for it to end. `describe` takes no lock, so it reads the port during another command's bring-up.
 
