@@ -2473,7 +2473,7 @@ Conventions:
 
 `--stamp itow` builds `header.stamp` from a GNSS NXS Pod's own solution epoch, its time-of-week field resolved to UTC against the host clock. It works on NXS Pods whose descriptors carry the GNSS epoch semantics (Interface Description §6.6). `nxs ros2 --plan` marks those NXS Pods epoch-capable. A message without a time-solved fix falls back to the synced projection with one warning. This mode requires an NTP- or PTP-disciplined host clock. The host resolves the GPS week, every non-GNSS topic still carries host-projected stamps, and a fallback transition steps `header.stamp` by the host-to-GNSS clock offset.
 
-**Camera stamps.** The camera node stamps a frame at its exposure. Under the NXS Hub's trigger the stamp is the exposure's end: the sensor's start of frame less the link's recorded readout delay. On a free-running link it is the middle of the exposure: the start of frame less half the capture stack's exposure. The C++ frame API's `timestamp_ns` is the sensor's start of frame on the host's monotonic clock. The NXS Pod stamps land on the same host time, so frames and samples compare on one axis, within the NXS Pod's sync bound.
+**Camera stamps.** The camera node stamps a frame at its exposure. Under the NXS Hub's trigger the stamp is the exposure's end: the sensor's start of frame less the link's recorded readout delay. On a free-running link it is the middle of the exposure: the start of frame less half the capture stack's exposure. The C++ frame API's `timestamp_ns` is the sensor's start of frame on the host's monotonic clock. The NXS Pod stamps land on the same host time, so frames and samples compare on one axis, within the NXS Pod's sync bound. Where a sensor chip filters its signal, a sample's value describes a moment earlier than its stamp, and the stamp does not subtract that delay.
 
 The start of frame is the capture hardware's own stamp of the frame's first packet, taken per virtual channel. No software in the path moves it. A pair under the NXS Hub's trigger therefore carries equal stamps within the trigger's skew of a few microseconds. The stamps alone tell a synced pair from a free-running one.
 
@@ -2793,7 +2793,7 @@ The construction once the NXS Hub answers again runs them too, which maps the li
 
 While link B fails on its head, link A streams on. The port's reset waits while another resource is up, and B's own join works B alone. The journal says `reset waits while another resource is up` at debug level.
 
-An operator's `up` or `nxs <node> run <program>` reads to `nxsd` as a bring-up. The port's verdict reads `bringing up` from the run's start to `nxsd`'s next verdict, so `nxs generate` waits on it. After `run reset` `nxsd` brings the port up again, since the reset takes every link down.
+`nxsd` runs an operator's `nxs up` itself. Until it ends `nxs describe` reads `nxsd is bringing the port up`, and `nxs generate` waits for it, 20 s at most. After `run reset` `nxsd` brings the port up again, since the reset takes every link down.
 
 A link that `nxsd` could not bring up reads `down` with the step it stopped at, then `parked` and the command that brings it up. Under the links `describe` then repeats the refusal the daemon recorded since this boot, with its age and a next command. On a frame-synced pair it reads `cam0: the last bring-up by nxsd stopped 240 s ago: 30 fps asked, 30.1 delivered on A (40 of 60 frames), 29.6 on B`, then `  - nxs compose`. An `nxs up` run with `nxsd` stopped is no bring-up of the daemon's, and its next start records none.
 
