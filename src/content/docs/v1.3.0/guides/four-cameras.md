@@ -306,6 +306,8 @@ ros2 topic list | grep nxs
 /nxs/cam1/B/image_raw/compressed
 ```
 
+The first call can show some of these topics or none, since ROS 2 is still finding them. If one is missing, run the command again.
+
 Each topic is one connection the profile draws. Each link's frames feed the `ros2` node and a JPEG encoder, and the IMU NXS Pod's samples feed the `ros2` node.
 
 Count each camera's rate over 15 s on `camera_info`, which the node publishes with every frame:
