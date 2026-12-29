@@ -1225,9 +1225,9 @@ The NXS Hub's resources are its GMSL ports, `gmsl.A` and `gmsl.B`. Each one's re
 
 The executor's tick, `nxs_port_tick`, reads every block in reach as `nxs_port_status` does. A resource whose readiness reads clear while it is up is taken down at once. Then each witness program of GRAPH\_PROGRAMS samples its watched value and runs when its event holds (§10.1).
 
-The `nxs` tool and `nxsd` read a port they hold open with the port look of the library's private header (§9.2). The look reads every block in reach as `nxs_port_status` does, and copies each value connection as the tick does. It runs no program, takes no resource down and logs no line. It answers 0 where no slice changed state, no watched value moved and a tick would act on nothing. A program the tick would skip out of reach is no act until its block is back in reach. It writes the Context before it returns where a watched value moved, and a value moved outside the watch within 2,048 ms.
+`nxsd` reads a running port twice a second, in a pass of its port's root. The pass reads every block in reach as `nxs_port_status` does, and copies each value connection as the tick does. Where a slice changed state or fell silent, or a program is due, the tick's work runs on that reading in the same step. A pass with no such cause runs no program, takes no resource down and logs no line. It writes the Context before it returns where a watched value moved.
 
-A block's counts program, its `EVENT` 5, runs in a look, and `nxsd` runs it at every fourth look. Its registers latch or count until the read, so no count is lost. Between its runs the slice holds its values as the last run left them.
+A block's counts program, its `EVENT` 5, runs in each pass, after the block's `status` program. Its registers latch or count until the read, so no count is lost.
 
 A program runs once its value has held past its edge for the debounce, then after each further debounce, up to its limit. A program with no limit runs one debounce apart for as long as the value holds. The value going back allows the runs again. A second edge inside the debounce makes the row's `ESCALATE` program due, once until the value goes back.
 
@@ -1801,7 +1801,7 @@ Temperature is kelvin at the source. The raw stream, the descriptor `unit` strin
 
 **Enable / disable.** Each subject is emitted only when both a mapped field is present in the sample and its subject-ID is non-zero. An ID of `0` disables that projection. Each subject-ID is the writable, persistent `uavcan.pub.<name>.id` register (§8.2.7), host-commissionable, and `register.List` enumerates them. The defaults are the vendor-fixed band: accel 6146, gyro 6147, magnetic field 6151, temperature 6148, pressure 6149, GNSS 6150, scalar block base 6152. The compiled defaults live in the constants registry (`constants/cyphal.yaml`).
 
-**Timestamp.** Every projected subject carries the sample's acquisition instant in its `timestamp.microsecond` field. That instant is the delivered DRDY edge (or declared frame bound) behind the sample's measure pass, or the commit instant for event-less pacing. It is never the publish moment. While a pushed discipline is fresh the field carries mesh time, and otherwise the local clock in microseconds since boot (§6.8). A host translates a local stamp into its own time domain with a bounded error through the two-way sync surface (§6.8).
+**Timestamp.** Every projected subject carries the sample's acquisition instant in its `timestamp.microsecond` field. That instant is the delivered DRDY edge (or declared frame bound) behind the sample's measure pass, or the commit instant for event-less pacing. It is never the publish moment. Where a sensor chip filters its signal, a sample's value describes a moment earlier than its stamp, and the stamp does not subtract that delay. While a pushed discipline is fresh the field carries mesh time, and otherwise the local clock in microseconds since boot (§6.8). A host translates a local stamp into its own time domain with a bounded error through the two-way sync surface (§6.8).
 
 The scalar block, codes 23 to 33, carries the local clock always, with a discipline or without. A consumer translates its stamps before it matches them with another subject's.
 
@@ -2171,7 +2171,7 @@ The C headers and the documents the commands print under `--json` keep their sha
 * `nxs_root_close(root)` ends the run in hand at its next step and answers each waiting request `-ECANCELED`. It returns once the work in hand gives its turn back. The store keeps the Context and the last report, a Linux host's at `<state dir>/report/<port>`, 512 bytes, an NXS Module's in RAM. A report of another boot or another MAJOR.MINOR reads as absent.
 * Every call but `nxs_root_close` may come from any thread, `nxs_root_step` among them. Steps run one at a time in their turns, and each step's work stamps with that step's `now_us`. The owner passes every `now_us` from one clock. Two steps that overlap may run out of the order of their clocks. The later one then costs at most one extra period's pass and one policy escalation not taken.
 * One caller closes the root, once every other call has returned, and no call names the root after.
-* `nxs_look.h`, the port look the `nxs` tool and `nxsd` hold open (§6.15), is private to them. No program builds against it, and these rules do not cover it.
+* `nxs_look.h` is a private header. No program builds against it, and these rules do not cover it.
 * `nxs_graph_report` names the failing step by its `schedule`, its index `step`, its `block`, its entry `program` and its `resource`, and `what` names the step's line. `what` holds the whole line, 127 characters at most, at offset 9. The struct takes 400 bytes and `run` sits at offset 140. A resource's readiness is its block's slice in the port Context, which `nxs_context_read_slice` reads after the run.
 * `nxs_graph_env.owner(ctx, block, entry, resource, value)` runs an entry of a block the owner runs, its host. A value connection into such a block's input reaches it on the tick. `entry` is then the entry of the block's program named after the input, `resource` that program's resource, and `value` the copied value. `find_image` serves every `vm` block's program, the NXS Hub's among them, and each image a package's runner asks for.
 * `nxs_graph_env` carries `find_image`, `owner`, `abort`, `log` and `ctx`, and measures 40 bytes. A run keeps its verdict in the port's Context alone, and a run of a `vm` block stages its block's base staging every time.
@@ -2432,9 +2432,9 @@ The NXS Hub names twelve values. Eight are bits of its `result` parameter. `gmsl
 
 The NXS Hub's `counts` program runs the `counts` entry after its `status` program. The `status` entry reads what a look decides on and keeps each count as the slice holds it.
 
-A serializer image names `errors`, 16 bits wide, and one 1-bit value per register its latched error rows live in, `err.<register>`. Its `status` entry reads each such register once, which clears it, and the graph runs it as the serializer's `counts` program. It counts one for each register whose latched bits read set, and sets that register's bit for this read alone. `nxsd`'s idle look runs every counts program at every fourth look, 2 s apart.
+A serializer image names `errors`, 16 bits wide, and one 1-bit value per register its latched error rows live in, `err.<register>`. Its `status` entry reads each such register once, which clears it, and the graph runs it as the serializer's `counts` program. It counts one for each register whose latched bits read set, and sets that register's bit for this read alone. `nxsd` runs every counts program in each pass, twice a second.
 
-The host adds each read's counts to a total per link in its port record. nxsd's idle look holds what it adds in memory and writes it at most 5 s after the read. `describe` prints that total, which never falls while the port stays up.
+`nxsd` adds each read's counts to a total per link, which `describe` prints. While `nxsd` runs, only `nxs up <port>` starts the total over. `nxsd` keeps it in memory. After a restart of `nxsd` the total starts from what the port counted since its last verdict (§6.15). `--json` carries `errors_since` beside `errors`, the time the total started, so a program sees that it started over. After such a restart the total can hold errors from before `errors_since`.
 
 A port's type says what it carries. A port of type value carries a 32-bit number in the unit of the block's row of that name. The block's status program writes it into the block's Context slice, and a connected block reads it. Every other type is a physical connection with no data direction of its own. What a block runs once on an ask is a program of GRAPH\_PROGRAMS, no port.
 
@@ -2814,7 +2814,7 @@ A host program is `program(run) -> int`, which answers 0, `NXS_EREBOOT` (1025) o
 |---|---|---|
 | `setup` | on the root, before the links | judges the boot, the system package's version and the access to the buses, and writes nothing |
 | `up` | on the root, after the links | sets the capture stack, writes each link's capture record (§9) and checks the delivery. Behind an NXS Hub it runs first once for each camera link, for the link's resource. Such a run answers 0 and marks the link as reached, and the port's own run checks the reached links alone |
-| `recover` | on the root, when a consumer reports an error | starts the capture stack again |
+| `recover` | on the root, for a consumer row that names it. No row of this release does | starts the capture stack again |
 | `install` | by `nxs install` and `nxs host run install` | installs the system package and the system files |
 | `boot` | by no command of the tool, since `setup` stages the same act as its root step | installs the boot files where they differ, in one privileged act |
 | `view` | in the tool, by `nxs host run view <port>` | answers the command line of the run's link's window, `gst-launch-1.0 nxssrc` on the link into the sink chain of `frames.sink`. Where the package states none it refuses, naming that key and the `gst-launch-1.0 nxssrc` command that ends in the operator's sink chain |
