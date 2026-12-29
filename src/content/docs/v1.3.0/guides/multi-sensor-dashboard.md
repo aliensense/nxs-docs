@@ -356,6 +356,8 @@ ros2 topic list | grep nxs
 /nxs/cam1/B/temperature
 ```
 
+The first call can show some of these topics or none, since ROS 2 is still finding them. If one is missing, run the command again.
+
 Each topic is one connection the profile draws. Each link's frames feed the `ros2` node and a JPEG encoder, and each NXS Pod's samples feed the `ros2` node. Each camera's `image_raw` carries full-rate `rgb8` frames, stamped at the exposure. The daemon's journal line `no calibration at /etc/aliensense/camera_info/cam1_A.yaml: camera_info carries zeros` is harmless, since your cameras have no calibration file there yet.
 
 Start the Foxglove launch, which runs the bridge on TCP port 8765:

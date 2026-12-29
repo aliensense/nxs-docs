@@ -339,6 +339,8 @@ ros2 topic list | grep nxs
 /nxs/cam1/B/image_raw/compressed
 ```
 
+The first call can show some of these topics or none, since ROS 2 is still finding them. If one is missing, run the command again.
+
 Each topic is one connection the profile draws. Each link's frames feed the `ros2` node and a JPEG encoder, and the IMU NXS Pod's samples feed the `ros2` node.
 
 On a Jetson, the four cameras share one I²C controller with the IMU. While they adjust to the light, as after each start, the IMU topic can lose samples. This is calculated, not measured. The `nxsd` journal names each gap, and a fixed exposure avoids them, as §5.10 of the [Integration & Operation Manual](../../reference/nxs-integration-manual/) shows.
