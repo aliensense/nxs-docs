@@ -46,6 +46,8 @@ nxsd.service: written and enabled, and nxsd restarted on this install
 
 The last line means `nxs install` wrote the `nxsd` unit, enabled it and restarted `nxsd`. A workstation with no `systemctl` stops that step on `nxs install: nxsd-unit: this machine has no systemctl, which the act runs`, exit 1. Go on after it, since this guide needs no `nxsd` on your workstation.
 
+On a Mac `nxs install camera sensor sony-imx` asks for your password too, then stops on `chown: root: illegal group name`, exit 1. The packages are installed by then, and this guide needs no more on your workstation. Go on with the next command.
+
 In a script with no terminal, `nxs install camera sensor sony-imx --yes` accepts the license.
 
 pip installs the latest release, so if your Jetson runs another, install the version `nxs --version` prints there, `aliensense-nxs==X.Y.Z`. Start `claude` from the shell where the virtual environment is active. In its session, point the skill at the driver and name the personality. If you hold the datasheet, add its path to the line:
