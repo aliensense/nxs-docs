@@ -258,7 +258,7 @@ cam0: nxs-hub-cam0 mezz.csi 2 lanes at 2400 Mbps
 cam0 settled: 162 values of generation 1 (--json lists them)
 ```
 
-Each link's line names its camera's mode and its state. The NXS Hub, each link and each camera door follow, one row per value the port read. `fsync off` is what you want here, since each camera runs at its own rate and no trigger paces it. `nxs describe cam1` prints the same for the second port. Each exits 0 when every declared link of its port is up.
+Each link's line names its camera's mode and its state. The NXS Hub, each link and each camera door follow, one row per value the port read. `fsync off` is what you want here, since each camera runs at its own rate and no trigger paces it. `nxs describe cam1` prints the same for the second port. A camera runs when its line reads `up`. The command can exit 0 with a camera down.
 
 Then run `nxs compose` again. It puts the IAM20680's personality on its NXS Pod, which the first run could not reach before the reboot:
 

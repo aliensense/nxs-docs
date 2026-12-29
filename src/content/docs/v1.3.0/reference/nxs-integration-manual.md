@@ -2256,7 +2256,7 @@ A generation the laws refuse now, as after an assets upgrade, is refused before 
 
 After the reboot `nxsd` brings every declared port up on the generation `nxs compose` recorded. On JetPack 7.2.1 the first bring-up on a new table builds the capture stack's configuration in host setup, before the camera links. That takes about two minutes, and `describe` reads `preparing the capture stack` meanwhile. A bench without `nxsd` runs `nxs compose` again after the reboot, which brings the port up through `up`, and `up` builds the configuration on JetPack 7.2.1.
 
-`nxs describe cam0` is the verdict. It prints `cam0: NXS Hub maxim,max96792a ok, capture stack ready` for the port, and `cam0/A: framos,imx900 1920x1080 RAW10 59.9 fps, up` per declared link, a synced link at the frame-sync generator's rate. It exits 0 when every declared link is up on a ready capture stack, and 1 on any gap. The diagnosis follows: the NXS Hub's identity, the lanes, each link's chain and NXS Pod. No line repeats a delivery check. The command that counted says its rate once, and each link's line prints the rate the root reads now.
+`nxs describe cam0` is the verdict. It prints `cam0: NXS Hub maxim,max96792a ok, capture stack ready` for the port, and `cam0/A: framos,imx900 1920x1080 RAW10 59.9 fps, up` per declared link, a synced link at the frame-sync generator's rate. The command can exit 0 with a link down, so a script reads each link's line, which says `up` when it runs. The diagnosis follows: the NXS Hub's identity, the lanes, each link's chain and NXS Pod. No line repeats a delivery check. The command that counted says its rate once, and each link's line prints the rate the root reads now.
 
 After the `ae` line one line counts the values the last `compose` settled at the members of the port's root. It names the generation that settled them, `cam0 settled: 162 values of generation 3 (--json lists them)`. `--json` carries each value under `settled`, with its `node`, `port`, `name` and `value`. The line and the key are absent where no generation holds the port's root, and where the root settled nothing.
 
@@ -2459,7 +2459,7 @@ The port's verdict is `degraded`. The other link streams and publishes its topic
 
 A port that comes up with one link runs that link alone in the NXS Hub's single-link mode, which runs that link's PHY alone. An NXS Pod plugged into the other link later joins at the port's next bring-up, `nxs up cam1` or `nxs compose`, which builds both links. A link lost from a port that came up with both joins by itself, as below.
 
-`nxs describe cam1` names the down link from the port's Context ([Interface Description §6.15](../nxs-host-interface/)). It exits 1 while a declared link is down:
+`nxs describe cam1` names the down link from the port's Context ([Interface Description §6.15](../nxs-host-interface/)). The command can exit 0 while a link is down, so read the link's line:
 
 ```
 cam1/A: down (the link went down), joining when the link locks
