@@ -2936,6 +2936,15 @@ An NXS Pod only link beside a camera link on one NXS Hub is refused as one port.
 
 Live adjustments (`nxs camera-cam0-a set fps=25`) commit an NXS Pod's camera door or write a bare head's registers under the same laws, and never touch the declaration. A parameter the camera does not have goes to the link's NXS Pod, with no link isolated. `nxs describe` shows a mode that a `set` changed, and no rate. `nxs generate --freeze` does not adopt them, so write them into the declaration by hand (§5.5).
 
+On a Jetson a new `mode` in the declaration can change the port's boot table. Where the port runs that mode already, set live, `nxs compose` beside `nxsd` ends with 0 and installs no table. The port's cameras are then down after the next reboot. So once the declaration names the new mode, stop `nxsd` and park the ports first. The compose then ends on `cam0: reboot needed`, exit 3, and one reboot is enough:
+
+```sh
+sudo systemctl stop nxsd
+nxs down
+nxs compose
+sudo reboot
+```
+
 For the same rig on another robot, install the tool, run `nxs install` and copy `suite.yaml`. Then run `nxs compose` until it exits 0, rebooting each time it prints `host: reboot needed` or `<port>: reboot needed`. A stock image reboots once for the camera buses and, with a camera declared, once more for the port's table. `generate` is for hardware you do not know. Reproducibility is the wheel version plus the assets version plus the declaration. `compose` refuses assets of another release.
 
 #### A link down
@@ -3274,6 +3283,7 @@ The lines of `nxs compose`, of its generation and of the boot table it writes.
 | `no generation in <folder>: generation <N> of <date> stands in <other folder>` from `nxs describe --generations`, `up`, `down`, `compose --rollback`, `nxs-camera` or the `nxsd` journal | the store the tool reads holds no generation, and the other place does. A shared store was made beside the generations in `~/.local/state/nxs`, by the administrator or an earlier release's tool. Or its folder `/var/lib/aliensense/cam` was removed, which the line then says (§3.2) | the command under the line. It is `nxs compose` in a shared store that stands, which records the generation there. Where the folder was removed, it makes the folder again. Run it before a `nxs compose`, which would record a generation in your home |
 | `nodes.<nxs-pod>: <personality> runs the model <name>, which the installed assets do not carry` from `compose` | the installed assets lack the model the NXS Pod's personality names, or carry other bytes under its name | `nxs install` |
 | `<port>: reboot needed` after `<port>: <files> hold another boot table than the generation's` | the boot table lacked a declared mode, a lane count or an NXS Pod's node at its camera door. Or a change of the lane rate, of the declared frame rate or of the bit depth moved its rows. `compose` installed the overlay | reboot, then the same command |
+| `nodes.<host>.parameters.<port>_lanes: <file> holds another boot table than the generation's` from `nxs describe`, after an `nxs compose` that ended with 0 | the port ran the declared `mode` before the compose, set live, or an installed camera personality joined the table (§4.1). Beside `nxsd` the compose installs no table then. The `nxs compose` that `describe` names changes nothing either, and the port's cameras are down after the next reboot | `sudo systemctl stop nxsd`, `nxs down` and `nxs compose`, then reboot when it prints `<port>: reboot needed` (§5.11) |
 | `<port>: reboot needed` on a SiMa Modalix, once its overlays are in both boot slots | this boot wrote the port's overlay or U-Boot's `dtbos`, so the booted tree is the one before it. `nxsd` waits for the reboot | reboot, then the same command |
 | `host: the boot entry aliensense_gen booted without its overlays` from `compose` | the entry booted, with `aliensense_label=aliensense_gen` on the kernel command line, and the launcher applied none of its overlays. The `fdtoverlay` line under it says why | `nxs compose --fdt <dtb>` |
 | `no camera bus is booted` from `generate` | the boot label that starts the camera buses has not booted | `nxs compose`, then reboot when it prints `host: reboot needed` |
