@@ -44,6 +44,8 @@ installed the assets X.Y.Z under /opt/aliensense
 nxsd.service: written and enabled, and nxsd restarted on this install
 ```
 
+On a Mac `nxs install camera sensor sony-imx` asks for your password too, then stops on `chown: root: illegal group name`, exit 1. The packages are installed by then, and this guide needs no more on your workstation. Go on with the next command.
+
 pip installs the latest release, so if your Jetson runs another, install the version `nxs --version` prints there, `aliensense-nxs==X.Y.Z`. Start `claude` from the shell where the virtual environment is active. In its session, point the skill at the driver and name the personality. If you hold the datasheet, add its path to the line:
 
 ```

@@ -75,6 +75,8 @@ nxsd.service: written and enabled, and nxsd restarted on this install
 
 The two families are installed before the assets land. A workstation with no `systemctl` stops the last step on `nxs install: nxsd-unit: this machine has no systemctl, which the act runs`, exit 1. Go on after it, since this guide needs no `nxsd` on your workstation.
 
+On a Mac `nxs install sensor` asks for your password too, then stops on `chown: root: illegal group name`, exit 1. The packages are installed by then, and this guide needs no more on your workstation. Go on with the next command.
+
 In a script with no terminal, `nxs install sensor --yes` accepts the license.
 
 pip installs the latest release, so if `nxs --version` on your Jetson prints another, install that one, `aliensense-nxs==X.Y.Z`. Start `claude` from the shell where the virtual environment is active. The skill writes the personality's Python and YAML files into the directory where you started `claude`, in about ten minutes. In the Claude Code session, give it the Click's product page and a name:
