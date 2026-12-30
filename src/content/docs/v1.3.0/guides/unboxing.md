@@ -29,7 +29,9 @@ Take out both power supplies, the NXS Hub's first and then your host's, before y
 8. Connect your host's power supply and wait until the host has started.
 9. Connect the NXS Hub's power lead. The NXS Pod draws its power over the coax.
 
-The NXS Pod's green LED flashes once a second while the NXS Pod boots. Within a few seconds a second flash joins it, which means the personality in the NXS Pod's `CLICK` socket found the Click and is measuring. A fast blink, four times a second, means the sensor did not answer, almost always because the Click is not fully seated. Push it down, and the NXS Pod recovers by itself. A single flash that never turns into two means no personality runs. Upload the shipped one with `nxs run upload fxos8700`, and step 4's `nxs compose` saves it in the NXS Pod's store.
+The NXS Pod's green LED flashes once a second while the NXS Pod boots. Within a few seconds a second flash joins it, which means the personality in the NXS Pod's `CLICK` socket found the Click and is measuring. A fast blink, four times a second, means the sensor did not answer, almost always because the Click is not fully seated. Push it down, and the NXS Pod recovers by itself.
+
+A single flash that never turns into two means no personality runs. Upload the shipped one with `nxs run upload fxos8700`. It runs until the NXS Pod loses its power, and release 1.4.0 stores it with step 4's `nxs compose`.
 
 ## 2. Find the NXS Pod
 
@@ -186,7 +188,7 @@ declaration: IN TUNE
 …
 ```
 
-`IN TUNE` means every value in the file is one your hardware offers, and your NXS Pod runs its declared personality. Your NXS Pod answers by name too, `nxs-pod-cam1-a`, as the next step shows. Its sample queue has one consumer, and `nxsd`'s sample bridge reads it for the ROS 2 topics. Run `nxs run view` only where no sample bridge of that NXS Pod runs.
+`IN TUNE` means every value in the file is one your hardware offers. Your NXS Pod answers by name too, `nxs-pod-cam1-a`, as the next step shows. Its sample queue has one consumer, and `nxsd`'s sample bridge reads it for the ROS 2 topics. Run `nxs run view` only where no sample bridge of that NXS Pod runs.
 
 ## 5. Set a parameter
 
@@ -228,7 +230,7 @@ nxs compose
 nxs describe
 ```
 
-`compose` saves the personality with 8 g in the NXS Pod's store, so the NXS Pod boots with it, and `describe` reads `declaration: IN TUNE`. When the file and the NXS Pod differ, `nxs describe` reports the drift and the next `nxs compose` repairs it.
+`describe` reads `declaration: IN TUNE`. Release 1.4.0 saves the personality with 8 g in the NXS Pod's store with that `compose`, so the NXS Pod boots with it. [Update to that release](../../../v1.4.0/reference/nxs-integration-manual/#37-update-from-an-earlier-release) to keep the value. On release 1.3.0 a `set` value lasts until the NXS Pod reboots.
 
 ## Next steps
 

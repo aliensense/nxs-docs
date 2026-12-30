@@ -483,7 +483,9 @@ $NXS run commission --save
 
 ### 4.4 Persistence model
 
-Running configuration and startup configuration are distinct. `run upload` runs a click personality from RAM, and it reverts at power-cycle. `nxs compose` keeps each declared NXS Pod's personality in its store, and the `CLICK` socket's image auto-loads at boot (§5.2). `run commission --save` persists identity, subjects, decimation, the running calibration record, the CAN bit timing and the termination selection. The calibration programs of §4.9 leave their result unsaved until `run save` (§4.9). Anything not saved reverts at power-cycle.
+Running configuration and startup configuration are distinct. `run upload` runs a click personality from RAM, and it reverts at power-cycle. `nxs compose` keeps a declared NXS Pod's personality in its store where no camera port reaches the NXS Pod. Behind an NXS Hub, release 1.4.0 does so. The `CLICK` socket's image auto-loads at boot (§5.2).
+
+`run commission --save` persists identity, subjects, decimation, the running calibration record, the CAN bit timing and the termination selection. The calibration programs of §4.9 leave their result unsaved until `run save` (§4.9). Anything not saved reverts at power-cycle.
 
 ```sh
 $NXS run commission --save
@@ -2725,7 +2727,7 @@ Where a row says to check a coax, a cable or a camera head, do it without power.
 | `<port>/<link>: NXS Pod <nxs-pod> takes firmware <version> from <file>, which carries no build identity, and a schedule flashes an NXS Pod by its build` on compose | an NXS Pod on a camera link is pinned to an image without the identity its port's schedule flashes it by | `nxs install`, whose images carry their identity (§5.4) |
 | `nxs ros2 needs: <install line>, inside a sourced ROS 2 environment (source <setup file>)` | nxs not installed into the ROS environment's Python | source the setup file the line names and run its install line, `pipx inject` under pipx (§3.5) |
 | `nxs ros2: <nxs-pod>: runs no personality — upload and run a personality first` | no personality loaded and running on that NXS Pod | `nxs compose`, or `nxs <nxs-pod> run upload <name>`, then relaunch |
-| `nxs ros2: <nxs-pod>: no Click answers in its socket — see that the Click is installed and pushed down` | the NXS Pod's personality failed its probe, so it samples nothing | push the Click down in its socket. Under `nxsd`, where the bridge serves no other NXS Pod, it starts once the probe passes. Beside a running bridge, `sudo systemctl restart nxsd`. By hand, relaunch |
+| `nxs ros2: <nxs-pod>: no Click answers in its socket — see that the Click is installed and pushed down` | the NXS Pod's personality failed its probe, so it samples nothing | push the Click down in its socket. Under `nxsd` the bridge then waits for the port's next bring-up: `nxs up <port>`, or `sudo systemctl restart nxsd`. By hand, relaunch |
 | no SI subject traffic while `run view` works | subject decimated or ID 0 | `run commission --show` for the ID, and `set decimation.<name>=1` |
 | a camera action refuses with a fact line and ` -` lines under it | the configuration is outside the laws, or the link is not up. The lines under the fact are the alternatives | run one of the alternatives. The mechanisms are in the camera triage runbook |
 | `cam0/A: its up schedule failed at step <n> (<nxs-hub> vlock): connection timed out, errno ETIMEDOUT (110)` from `up` | a head holding stale state through a byte-perfect program, or a link that never trained. Under `nxsd` the NXS Hub's `reset` and the bring-up run once more, at once for a required link | power-cycle the NXS Hub, then `nxs describe <port>`. Set the camera node's `type` and run `nxs compose` if the head is not the declared part. A head that stays dark is unpowered or miscabled |
