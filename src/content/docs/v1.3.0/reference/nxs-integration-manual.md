@@ -2328,7 +2328,39 @@ On a port with two camera links a line under the sync line names who decides the
 
 A followed pair with both links up whose gain `nxsd` does not copy is a gap. The follower camera's `gain` differs from the leader's in the port's slices, or `nxsd` read neither in the last 5 s. `describe` then prints `cam0/B: does not follow A (nxsd copies no gain for cam0)`, with `sudo systemctl restart nxsd` under it, and exits 1. `--json` carries the same fact as `ae` (`following`), and a bare `nxs describe` names the gap under the port.
 
-The delivery check inside `up`, `compose` and `set` proves delivery at the declared rate through the capture stack. The command that counted says the verified line once, and `nxs describe cam0` prints each link's rate as the root reads it now. `nxs host run view cam0` opens a window per camera link on the display, and `nxs host run view cam0/A` opens link A's. Frames to disk come from ROS 2's `image_saver` and `ros2 bag record` on the camera node's topics (§5.10).
+The delivery check inside `up`, `compose` and `set` measures each link's rate through the capture stack. It reads the link's first frames, two seconds of them at most, and compares the rate they came at with the declared one. The command that counted says the verified line once, and `nxs describe cam0` prints each link's rate as the root reads it now.
+
+The verified line gives the rate of the frames that came, and not their number. A longer count shows that a camera goes on delivering. On a host with ROS 2, count the link's `camera_info`, which its camera node publishes with every frame (§5.10). Ctrl+C ends the count:
+
+```sh
+ros2 topic hz /nxs/cam0/A/camera_info
+```
+
+```
+…
+average rate: 29.988
+	min: 0.031s max: 0.035s std dev: 0.00088s window: 31
+average rate: 29.980
+	min: 0.031s max: 0.035s std dev: 0.00069s window: 62
+…
+```
+
+While the camera delivers, two new lines come each second and `window` grows. Once its frames stop, no new line comes. A count on `image_raw` can read lower than the camera's rate, since a raw stream's delivered rate is the middleware's.
+
+Without ROS 2, run 300 frames of the link through `nxssrc` (§4.11):
+
+```sh
+gst-launch-1.0 nxssrc port=cam0 link=A num-buffers=300 ! fakesink
+```
+
+```
+…
+Execution ended after 0:00:10.036494379
+```
+
+At 30 fps the pipeline ends by itself after about 10 s. Where `nxsd` serves the link and no frame comes for 2 s, the pipeline says `cam0/A: the link's owner serves no frame now: waiting`. A pipeline that opened the link itself ends with an error after 6 s without a frame. `nxs up cam0` brings the port up again.
+
+`nxs host run view cam0` opens a window per camera link on the display, and `nxs host run view cam0/A` opens link A's. Frames to disk come from ROS 2's `image_saver` and `ros2 bag record` on the camera node's topics (§5.10).
 
 On a SiMa Modalix the count and the camera nodes take every link of a port through `libnxs-modalix.so`, each on its own virtual channel. A colour link's frames are `rgb8` from the ISP under SiMa's own 3A, a monochrome link's `mono8`. A colour link's picture uses SiMa's generic tuning tables, since no sensor is tuned.
 
