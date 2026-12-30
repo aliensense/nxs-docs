@@ -277,6 +277,14 @@ generation 1 stands: the declaration did not change
 
 The `active` line names the personality that runs for the Click. The NXS Pod keeps it across power cycles, so later boots need no second run. Exchange an NXS Pod for another one with every power supply out, as step 1 says. It needs `nxs compose` again, and only `nxs describe` tells you so. If that compose prints a `retune` line, the values it names last until the next power cut. [§5.11 of the manual](../../reference/nxs-integration-manual/#511-camera-ports-declare-compose) shows how to store them.
 
+Then bring `cam0` up once more. `nxsd` starts the IMU's topics with that bring-up, and both cameras of `cam0` stop until it ends:
+
+```sh
+nxs up cam0
+```
+
+It ends on `cam0: up, generation <N>`. Later boots start the topics by themselves.
+
 ## 5. Read what a camera offers on your host
 
 ```sh
@@ -340,11 +348,26 @@ ros2 topic list | grep nxs
 /nxs/cam1/B/image_raw/compressed
 ```
 
-The first call can show some of these topics or none, since ROS 2 is still finding them. If one is missing, run the command again.
+The first call can show some of these topics or none, since ROS 2 is still finding them. If one is missing, run the command again. The list also holds a topic that a program only listens to, so the counts below show what arrives.
 
 Each topic is one connection the profile draws. Each link's frames feed the `ros2` node and a JPEG encoder, and the IMU NXS Pod's samples feed the `ros2` node.
 
 On a Jetson, the four cameras share one I²C controller with the IMU. While they adjust to the light, as after each start, the IMU topic can lose samples. This is calculated, not measured. The `nxsd` journal names each gap, and a fixed exposure avoids them, as §5.10 of the [Integration & Operation Manual](../../reference/nxs-integration-manual/) shows.
+
+See that the IMU's samples arrive. Press Ctrl+C to end the count:
+
+```sh
+ros2 topic hz /nxs/cam0/A/imu
+```
+
+```
+…
+average rate: 100.934
+	min: 0.000s max: 0.163s std dev: 0.01423s window: 1015
+…
+```
+
+New lines come each second, with an average near 100 Hz, the rate your file's IAM20680 runs at. The warning `does not appear to be published yet` can stand before them. If no `average rate` line comes within 10 seconds, run `nxs up cam0` once more.
 
 Count each camera's rate over 15 s on `camera_info`, which the node publishes with every frame:
 
