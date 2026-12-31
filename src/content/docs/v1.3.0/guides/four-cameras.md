@@ -308,6 +308,8 @@ ros2 topic list | grep nxs
 
 The first call can show some of these topics or none, since ROS 2 is still finding them. If one is missing, run the command again.
 
+If `/nxs/cam0/A/imu` is missing or brings no data, the NXS Pod does not hold the Click's personality. Release 1.4.0 puts it there with `nxs compose`. [Update to that release](../../../v1.4.0/reference/nxs-integration-manual/#37-update-from-an-earlier-release) for the IMU's topics.
+
 Each topic is one connection the profile draws. Each link's frames feed the `ros2` node and a JPEG encoder, and the IMU NXS Pod's samples feed the `ros2` node.
 
 Count each camera's rate over 15 s on `camera_info`, which the node publishes with every frame:

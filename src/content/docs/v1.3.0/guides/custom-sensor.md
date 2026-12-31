@@ -322,7 +322,7 @@ declaration: IN TUNE
 …
 ```
 
-`IN TUNE` means every value in the file is one your hardware offers, and `imu-a` runs `my_imu`.
+`IN TUNE` means every value in the file is one your hardware offers. The first line of step 6's view names the personality that runs, `Streaming MyImu`. If it names another one, the NXS Pod does not hold yours. Release 1.4.0 puts it there with `nxs compose`. [Update to that release](../../../v1.4.0/reference/nxs-integration-manual/#37-update-from-an-earlier-release) to declare your personality.
 
 ## 6. Calibrate
 

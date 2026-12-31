@@ -272,6 +272,8 @@ Streaming Ms5611 — 2 fields, 8B/sample, every_nth=1 (ctrl-C to stop)
 …
 ```
 
+If a view prints `No personality loaded.`, the NXS Pod does not hold the Click's personality. Release 1.4.0 puts it there with `nxs compose`. [Update to that release](../../../v1.4.0/reference/nxs-integration-manual/#37-update-from-an-earlier-release) for the Clicks' samples and topics.
+
 The IAM20680 streams seven fields and the MS5611 two. Each view prints its three samples and ends. Start `nxsd` again, and it runs the camera nodes and the sample bridges:
 
 ```sh
